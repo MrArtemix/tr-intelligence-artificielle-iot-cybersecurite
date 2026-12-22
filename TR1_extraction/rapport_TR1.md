@@ -4,14 +4,17 @@ subtitle: "Construire une représentation fiable du trafic IoT à partir de paqu
 serie: "Travail de recherche TR1"
 author: "Goudi Bernard Gnazou"
 encadrant: "Dr Marcelin SANDJE"
-formation: "Master II Intelligence artificielle, IoT et cybersécurité"
+formation: "Master II Cybersécurité et Internet des objets"
 etablissement: "Université virtuelle de Côte d'Ivoire (UVCI)"
+depot: "https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR1_extraction"
 date: "Décembre 2026"
 version: "Version 1.0, rapport final"
 ---
 # Résumé exécutif
 
 Ce travail construit, à partir d'une capture réelle d'un Raspberry Pi infecté par Mirai (IoT-23, capture 34-1), une représentation du trafic à trois niveaux : le paquet, le flux bidirectionnel et l'équipement observé sur une fenêtre de temps. Deux méthodes d'extraction ont été appliquées au même échantillon de 157 206 trames : un constructeur de flux écrit en Python à partir des champs TShark, et NFStream. Avec la même politique de flux, elles produisent exactement les mêmes 6 375 flux, à l'octet près. Les écarts réels viennent ailleurs : de la politique de délais d'abord, qui fait varier le nombre de flux de 4 287 à 6 593, et surtout du traitement de la fragmentation IP, qui rend invisible aux deux méthodes une inondation UDP de 18 444 datagrammes (77,6 Mo). La fenêtre de 10 secondes fait ressortir les rafales de SYN que la fenêtre de 60 secondes lisse. Nous recommandons de compléter les flux par des compteurs de fragments et des agrégats par équipement.
+
+**Mots-clés :** *extraction de caractéristiques ; trafic IoT ; flux réseau ; fragmentation IP ; TShark ; NFStream ; Mirai ; IoT-23.*
 
 ::: {custom-style="Encadré"}
 **Message principal.** À politique égale, l'outil d'extraction importe peu : TShark associé à un constructeur maison et NFStream produisent exactement les mêmes 6 375 flux. Ce qui façonne la représentation, ce sont la politique de délais et le traitement de la fragmentation IP, qui rend invisible la plus forte attaque de la capture. Une représentation fiable combine donc le flux, la fenêtre courte par équipement et des compteurs de fragments.
@@ -28,6 +31,12 @@ Ce travail construit, à partir d'une capture réelle d'un Raspberry Pi infecté
 | Ratio moyen de SYN sans ACK, fenêtre de 10 s contre 60 s | 0,256 contre 0,098 | `results/comparaison_fenetres.csv` |
 
 *Toutes les valeurs proviennent des fichiers cités, produits par les scripts du dossier.*
+
+# Abstract
+
+This study builds a three-level representation of network traffic (packet, bidirectional flow, and device over a time window) from a real capture of a Raspberry Pi infected by Mirai (IoT-23, capture 34-1). Two extraction methods were applied to the same sample of 157,206 frames: a flow builder written in Python on top of TShark fields, and NFStream. Under the same flow policy, both produce exactly the same 6,375 flows, byte for byte. The real differences lie elsewhere: first in the timeout policy, which makes the number of flows vary from 4,287 to 6,593, and above all in the handling of IP fragmentation, which hides from both methods a UDP flood of 18,444 datagrams (77.6 MB). A 10-second window reveals SYN bursts that a 60-second window smooths out. We recommend complementing flows with fragment counters and per-device aggregates.
+
+**Keywords:** *feature extraction; IoT traffic; network flows; IP fragmentation; TShark; NFStream; Mirai; IoT-23.*
 
 **Sigles et abréviations**
 
@@ -178,7 +187,7 @@ NFStream produit 86 colonnes par flux, dont des statistiques par direction, des 
 
 *Source : `results/sensibilite_politique.csv`.*
 
-Le nombre de paquets reste de 138 043 dans tous les cas ; seul le découpage change. Avec les réglages par défaut de l'outil, on obtient 33 % de flux en moins qu'avec la politique retenue. Deux équipes qui comparent leurs résultats sans annoncer leurs délais ne parlent donc pas des mêmes objets.
+Le nombre de paquets reste de 138 043 dans tous les cas ; seul le découpage change. Avec les réglages par défaut de l'outil, nous obtenons 33 % de flux en moins qu'avec la politique retenue. Deux équipes qui comparent leurs résultats sans annoncer leurs délais ne parlent donc pas des mêmes objets.
 
 ## 5.4 Cinq flux examinés en détail
 
@@ -288,7 +297,7 @@ Ce chapitre traduit les résultats en décisions pour une organisation qui voudr
 | R2 | Publier les délais, le mode de comptage des octets et le traitement du réassemblage avec chaque jeu de flux | 5.3 | Responsable des données | Haute | Fiche de politique jointe à chaque jeu diffusé |
 | R3 | Calculer en parallèle le flux, la fenêtre de 10 s et un agrégat long par couple équipement et destination | 5.4 et 5.5, flux F2 et F5 | Équipe en charge de l'IDS | Moyenne | Canal IRC et synchronisation NTP décrits chacun par une seule ligne |
 | R4 | Ajouter des indicateurs d'incohérence des drapeaux TCP (port source 0, SYN avec URG et PSH) | 5.4, flux F3 et F4 | Équipe en charge de l'IDS | Moyenne | Part de paquets forgés suivie par équipement |
-| R5 | Rejouer la chaîne sur des captures saines d'IoT-23 avant tout apprentissage | 6, limites | Auteur et encadrant | Moyenne | Séparation des classes mesurée sur les caractéristiques proposées |
+| R5 | Rejouer la chaîne sur des captures saines d'IoT-23 avant tout apprentissage | 6, limites | Auteur et enseignant | Moyenne | Séparation des classes mesurée sur les caractéristiques proposées |
 
 *La colonne « Fondement » renvoie à la section du rapport qui établit le constat. Les destinataires sont des fonctions types, à adapter à l'organigramme réel.*
 
@@ -296,17 +305,19 @@ Ce chapitre traduit les résultats en décisions pour une organisation qui voudr
 
 Une représentation pertinente du trafic IoT ne se réduit pas au flux. Le flux bidirectionnel, construit avec une politique explicite (5-uplet, 15 s d'inactivité, 120 s d'activité, octets comptés sur la trame), fournit une base fiable et reproductible : notre constructeur et NFStream concordent sur les 6 375 flux. Mais il laisse passer ce qui ne ressemble pas à une connexion : les fragments, les canaux de commande lents et les paquets forgés. **Nous recommandons d'associer trois niveaux** : le flux pour décrire chaque échange, la fenêtre de 10 s par équipement pour détecter les rafales, et une agrégation longue par couple équipement et destination pour les comportements lents, en ajoutant les compteurs de fragments et d'anomalies de drapeaux. La politique d'extraction doit être publiée avec les données. Prochaine étape : appliquer la même chaîne à des captures saines d'IoT-23 et vérifier que les caractéristiques proposées séparent effectivement les deux classes.
 
-
 # Références
 
 - Aouini, Z., & Pekar, A. (2022). NFStream: A flexible network data analysis framework. *Computer Networks*, 204, 108719. https://doi.org/10.1016/j.comnet.2021.108719
-- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988.
+- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
 - Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
+- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR1_extraction
 - Kolias, C., Kambourakis, G., Stavrou, A., & Voas, J. (2017). DDoS in the IoT: Mirai and other botnets. *Computer*, 50(7), 80–84. https://doi.org/10.1109/MC.2017.201
 - Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
 - Velan, P., Čermák, M., Čeleda, P., & Drašar, M. (2015). A survey of methods for encrypted traffic classification and analysis. *International Journal of Network Management*, 25(5), 355–374. https://doi.org/10.1002/nem.1901
 
 # Annexe A. Reproductibilité et outils
+
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR1_extraction>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 bash TR1_extraction/01_tshark.sh data/raw/2018-12-21-15-50-14-192.168.1.195.pcap
@@ -324,10 +335,10 @@ Outils d'assistance : un assistant d'IA générative (Claude, Anthropic) a été
 
 | Point du sujet | Statut | Preuve |
 |---|---|---|
-| 1 PCAP, topologie, provenance | Traité | rapport §3 ; `results/README_capture34.md` (fiche d'origine IoT-23) ; `results/sha256.txt` |
-| 2 Wireshark, trame, paquet, charge utile | Partiel | `figures/wireshark_trame19.jpg` et rapport §5.1. Deux vues restent à capturer (`README.md`) |
-| 3 TShark et flux, politique documentée | Traité | `01_tshark.sh`, `02_features.py`, rapport §4 ; `results/sensibilite_politique.csv` |
+| 1 PCAP, topologie, provenance | Traité | rapport section 3 ; `results/README_capture34.md` (fiche d'origine IoT-23) ; `results/sha256.txt` |
+| 2 Wireshark, trame, paquet, charge utile | Partiel | `figures/wireshark_trame19.jpg` et rapport section 5.1. Deux vues restent à capturer (`README.md`) |
+| 3 TShark et flux, politique documentée | Traité | `01_tshark.sh`, `02_features.py`, rapport section 4 ; `results/sensibilite_politique.csv` |
 | 4 Au moins 10 caractéristiques, 5 familles, 3 niveaux | Traité | rapport, tableau 3 ; `dictionnaire.md` |
 | 5 Deux fenêtres et deux méthodes | Traité | `results/comparaison_methodes.csv`, `results/appariement_flux.csv`, `results/comparaison_fenetres.csv` |
-| 6 Atypiques, coût, trafic chiffré, propositions | Traité | `results/atypiques.csv`, rapport §6 |
-| Livrables | Traité | lien du PCAP (rapport §3), CSV des champs, CSV des flux, dictionnaire, code, rapport, schéma (`figures/chaine_extraction.png`) |
+| 6 Atypiques, coût, trafic chiffré, propositions | Traité | `results/atypiques.csv`, rapport section 6 |
+| Livrables | Traité | lien du PCAP (rapport section 3), CSV des champs, CSV des flux, dictionnaire, code, rapport, schéma (`figures/chaine_extraction.png`) |

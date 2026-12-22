@@ -17,7 +17,7 @@ plt.rcParams.update({"font.family": "DejaVu Serif", "font.size": 10})
 
 def matrice(m, etiquettes, titre, sortie, rotation=0):
     fig, ax = plt.subplots(figsize=(5.2 if len(etiquettes) == 2 else 6.4, 4.4 if len(etiquettes) == 2 else 5.2))
-    ax.imshow(m, cmap="Blues", norm=matplotlib.colors.LogNorm(vmin=1, vmax=max(m.max(), 10)) if m.max() > 100 else None)
+    ax.imshow(m, cmap="Greys", norm=matplotlib.colors.LogNorm(vmin=1, vmax=max(m.max(), 10)) if m.max() > 100 else None)
     for i in range(m.shape[0]):
         for j in range(m.shape[1]):
             v = m[i, j]

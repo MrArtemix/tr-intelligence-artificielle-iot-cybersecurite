@@ -4,14 +4,17 @@ subtitle: "Réduire la dimension sans dégrader la classe minoritaire"
 serie: "Travail de recherche TR2"
 author: "Goudi Bernard Gnazou"
 encadrant: "Dr Marcelin SANDJE"
-formation: "Master II Intelligence artificielle, IoT et cybersécurité"
+formation: "Master II Cybersécurité et Internet des objets"
 etablissement: "Université virtuelle de Côte d'Ivoire (UVCI)"
+depot: "https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR2_qualite"
 date: "Décembre 2026"
 version: "Version 1.0, rapport final"
 ---
 # Résumé exécutif
 
 Sur 31 581 flux d'apprentissage issus de sept captures IoT-23, nous avons diagnostiqué la qualité des données, comparé trois mises à l'échelle, trois méthodes de sélection de variables et une ACP à quatre seuils, puis évalué une seule fois le modèle retenu. Les données ne contiennent ni valeur infinie ni valeur négative, mais 64 % de durées et de volumes manquants (connexions sans réponse) et 54 % de doublons exacts, conservés car ils traduisent des balayages réels. Le RobustScaler donne le meilleur F1 macro avec la régression logistique (0,973). Avec 10 variables seulement, les méthodes Filter et Embedded atteignent le même F1 macro en validation que les 49 dimensions complètes (0,9995), tandis que la RFE perd 5 points. L'ACP, appliquée après RobustScaler, retient une seule composante à tous les seuils et dégrade fortement le résultat (F1 de 0,898, 18 % de faux positifs). Une analyse complémentaire montre que la cause est l'échelle : avec une transformation logarithmique, 4 à 11 composantes suffisent. Le modèle retenu atteint sur le test un F1 macro de 0,9994, avec un rappel de 1,000 sur la classe malveillante et de 0,999 sur la classe bénigne. **La réduction ne dégrade pas la classe minoritaire si elle passe par la sélection de variables ; l'ACP doit être précédée d'une transformation adaptée aux queues lourdes.**
+
+**Mots-clés :** *qualité des données ; mise à l'échelle ; sélection de variables ; analyse en composantes principales ; classe minoritaire ; détection d'intrusion ; IoT-23.*
 
 ::: {custom-style="Encadré"}
 **Message principal.** La réduction de dimension ne dégrade pas la classe minoritaire si elle passe par la sélection de variables : 10 variables choisies par information mutuelle ou par importance de forêt égalent les 49 dimensions du modèle complet. L'ACP échoue en revanche après RobustScaler, parce que les volumes à queue lourde gardent leur échelle d'origine ; après une transformation logarithmique, 4 à 11 composantes suffisent.
@@ -29,6 +32,12 @@ Sur 31 581 flux d'apprentissage issus de sept captures IoT-23, nous avons diagno
 | Test unique : F1 macro ; rappel malveillant ; taux de faux positifs | 0,9994 ; 1,000 ; 0,11 % | `results/test_tr2.csv` |
 
 *Toutes les valeurs proviennent des fichiers cités, produits par les scripts du dossier.*
+
+# Abstract
+
+On 31,581 training flows from seven IoT-23 captures, we diagnosed data quality, compared three scalers, three feature selection methods and a PCA at four variance thresholds, then evaluated the selected model once on the test set. The data contain no infinite or negative values, but 64% of durations and volumes are missing (unanswered connections) and 54% of rows are exact duplicates, kept because they reflect real scans. RobustScaler gives the best macro F1 with logistic regression (0.973). With only 10 variables, the Filter and Embedded methods reach the same validation macro F1 as the full 49 dimensions (0.9995), while RFE loses 5 points. PCA applied after RobustScaler keeps a single component at every threshold and degrades performance sharply (F1 0.898, 18% false positives); with a logarithmic transform, 4 to 11 components suffice. On the test set, the selected model reaches a macro F1 of 0.9994. Dimensionality reduction does not harm the minority class when it relies on feature selection; PCA must be preceded by a transform suited to heavy tails.
+
+**Keywords:** *data quality; feature scaling; feature selection; principal component analysis; minority class; intrusion detection; IoT-23.*
 
 **Sigles et abréviations**
 
@@ -261,17 +270,19 @@ Ce chapitre traduit les résultats en décisions pour une organisation qui voudr
 
 Réduire la complexité sans perdre la classe minoritaire est possible, à condition de choisir la bonne méthode. **Nous recommandons la sélection Embedded (importance de forêt) à 10 variables** : en validation, elle égale le modèle complet (F1 macro de 0,9995, 2 faux négatifs, 4 faux positifs), elle garde des variables qu'un analyste comprend et elle réduit le calcul des caractéristiques sur la passerelle. Le RobustScaler convient aux modèles linéaires, mais il ne doit pas précéder une ACP sur des volumes à queue lourde ; si une ACP est nécessaire, il faut d'abord appliquer une transformation logarithmique. Cette recommandation repose sur la validation : la variante à 10 variables n'a pas été soumise au test, réservé par la règle à la variante complète. Principale limite : la performance est mesurée sur les mêmes captures que l'apprentissage et dépend fortement du port. Suite logique : évaluer la variante recommandée sur des captures inédites, puis réduire la taille de la forêt elle-même.
 
-
 # Références
 
-- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988.
+- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
 - Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
-- Guyon, I., & Elisseeff, A. (2003). An introduction to variable and feature selection. *Journal of Machine Learning Research*, 3, 1157–1182.
+- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR2_qualite
+- Guyon, I., & Elisseeff, A. (2003). An introduction to variable and feature selection. *Journal of Machine Learning Research*, 3, 1157–1182. https://jmlr.org/papers/v3/guyon03a.html
 - Guyon, I., Weston, J., Barnhill, S., & Vapnik, V. (2002). Gene selection for cancer classification using support vector machines. *Machine Learning*, 46, 389–422. https://doi.org/10.1023/A:1012487302797
 - Jolliffe, I. T., & Cadima, J. (2016). Principal component analysis: A review and recent developments. *Philosophical Transactions of the Royal Society A*, 374(2065), 20150202. https://doi.org/10.1098/rsta.2015.0202
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
 
 # Annexe A. Reproductibilité et outils
+
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR2_qualite>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 PYTHONPATH=. python TR3_robustesse/01_splits.py     # une seule fois, partitions communes à TR2, TR3, TR4
@@ -291,9 +302,9 @@ Outils d'assistance : un assistant d'IA générative (Claude, Anthropic) a été
 
 | Point du sujet | Statut | Preuve |
 |---|---|---|
-| 1 Diagnostic complet | Traité | `results/qualite_avant.csv`, `results/qualite_resume.csv`, rapport §5.1 |
+| 1 Diagnostic complet | Traité | `results/qualite_avant.csv`, `results/qualite_resume.csv`, rapport section 5.1 |
 | 2 Tableau avant/après, valeurs extrêmes conservées | Traité | `results/qualite_apres.csv`, `figures/distributions_log1p.png` |
-| 3 Trois mises à l'échelle, encodage justifié | Traité | `results/comparaison_scalers.csv`, rapport §5.2 |
+| 3 Trois mises à l'échelle, encodage justifié | Traité | `results/comparaison_scalers.csv`, rapport section 5.2 |
 | 4 Corrélations, Filter, RFE, Embedded | Traité | `results/correlations.csv`, `figures/correlation_spearman.png`, `results/scores_selection.csv`, `results/variables_retenues.json`, `results/comparaison_selection.csv` |
 | 5 ACP à 80, 90, 95 et 99 % | Traité | `results/comparaison_pca_val.csv`, `figures/variance_cumulee.png` |
 | 6 Validation puis test, rappel, F1 macro, ressources | Traité | `results/test_tr2.csv`, `results/rapport_par_classe_test.txt`, `results/ressources_selection_val.csv` |

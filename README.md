@@ -1,6 +1,8 @@
 # Travaux de recherche TR1 à TR5. Sécurité des réseaux IoT et filtrage
 
-Goudi Bernard Gnazou · Master II Intelligence artificielle, IoT et cybersécurité (UVCI) · sous la direction du Dr Marcelin SANDJE · décembre 2026
+Dépôt public : https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite
+
+Goudi Bernard Gnazou · Master II Cybersécurité et Internet des objets (UVCI) · sous la direction du Dr Marcelin SANDJE · décembre 2026
 
 ## Contenu
 

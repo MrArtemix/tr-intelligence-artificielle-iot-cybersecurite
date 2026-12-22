@@ -4,14 +4,17 @@ subtitle: "Concilier performance, interprétabilité et contraintes des objets c
 serie: "Travail de recherche TR4"
 author: "Goudi Bernard Gnazou"
 encadrant: "Dr Marcelin SANDJE"
-formation: "Master II Intelligence artificielle, IoT et cybersécurité"
+formation: "Master II Cybersécurité et Internet des objets"
 etablissement: "Université virtuelle de Côte d'Ivoire (UVCI)"
+depot: "https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR4_ids"
 date: "Décembre 2026"
 version: "Version 1.0, rapport final"
 ---
 # Résumé exécutif
 
 Nous avons comparé un arbre de décision, une forêt aléatoire et un SVM à noyau RBF pour détecter les connexions malveillantes dans des journaux Zeek issus d'IoT-23, en binaire puis en multiclasse. L'arbre et la forêt dépassent 0,999 de F1 macro en validation ; le SVM, avec le prétraitement commun, classe tout le trafic comme malveillant. La forêt aléatoire (100 arbres, profondeur libre, seuil 0,56) a été retenue puis testée une seule fois : F1 macro de 0,999, rappel de 0,9998 (4 191 flux malveillants sur 4 192) et taux de faux positifs de 0,15 % (8 sur 5 276). Elle analyse environ 120 000 flux par seconde en lot et occupe 2 Mo. Ces chiffres sont à prendre avec précaution : sans le port de destination, le taux de faux positifs passe de 0,06 % à 8,4 %, et le rappel sur une famille inconnue tombe à 0,85. **Le modèle convient comme composant d'un dispositif de détection supervisé par un analyste, pas comme outil de blocage automatique.**
+
+**Mots-clés :** *système de détection d'intrusion ; apprentissage supervisé ; forêt aléatoire ; interprétabilité ; Internet des objets ; Zeek ; IoT-23.*
 
 ::: {custom-style="Encadré"}
 **Message principal.** Une forêt aléatoire de 2 Mo détecte 99,98 % des connexions malveillantes du test avec 0,15 % de fausses alertes, et traite plus de 100 000 flux par seconde. Elle s'appuie toutefois largement sur le port de destination et ne vaut que pour les scénarios appris : elle doit alerter un analyste, jamais bloquer seule.
@@ -30,6 +33,12 @@ Nous avons comparé un arbre de décision, une forêt aléatoire et un SVM à no
 | Rappel sur une famille inconnue | 0,847 | `results/test_final.csv` |
 
 *Toutes les valeurs proviennent des fichiers cités, produits par les scripts du dossier.*
+
+# Abstract
+
+We compared a decision tree, a random forest and an RBF-kernel SVM for detecting malicious connections in Zeek logs from IoT-23, first as a binary then as a multiclass task. The tree and the forest exceed 0.999 macro F1 in validation; with the shared preprocessing, the SVM labels all traffic as malicious. The random forest (100 trees, unrestricted depth, threshold 0.56) was selected and tested once: macro F1 of 0.999, recall of 0.9998 (4,191 of 4,192 malicious flows) and a false positive rate of 0.15% (8 of 5,276). It processes about 120,000 flows per second in batch mode and takes 2 MB. These figures call for caution: without the destination port, the false positive rate rises from 0.06% to 8.4%, and recall on an unknown family drops to 0.85. The model is suitable as one component of a detection system supervised by an analyst, not as an automatic blocking tool.
+
+**Keywords:** *intrusion detection system; supervised learning; random forest; interpretability; Internet of Things; Zeek; IoT-23.*
 
 **Sigles et abréviations**
 
@@ -262,13 +271,13 @@ Ce chapitre traduit les résultats en décisions pour une organisation qui voudr
 
 Un IDS supervisé performant et léger est réalisable : la forêt retenue détecte 99,98 % des connexions malveillantes du test avec 0,15 % de faux positifs, tient en 2 Mo et traite plus de 100 000 flux par seconde. Il est interprétable dans une certaine mesure, puisque trois variables portent l'essentiel de la décision, et l'arbre de décision, presque aussi bon, l'est davantage. **Nous recommandons de le déployer comme un détecteur parmi d'autres**, en mode alerte, au sein d'une architecture qui associe signatures, détection d'anomalies, corrélation dans un SIEM et validation humaine, sans blocage automatique. La limite principale est la dépendance au port de destination et aux scénarios appris : les performances mesurées ne valent pas pour des équipements ou des attaques nouveaux (TR3). Il faudra ensuite réentraîner sans le port et avec des caractéristiques plus génériques (TR1), puis évaluer en laissant de côté des captures entières.
 
-
 # Références
 
 - Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
 - Buczak, A. L., & Guven, E. (2016). A survey of data mining and machine learning methods for cyber security intrusion detection. *IEEE Communications Surveys & Tutorials*, 18(2), 1153–1176. https://doi.org/10.1109/COMST.2015.2494502
 - Cortes, C., & Vapnik, V. (1995). Support-vector networks. *Machine Learning*, 20(3), 273–297. https://doi.org/10.1007/BF00994018
 - Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
+- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR4_ids
 - Koroniotis, N., Moustafa, N., Sitnikova, E., & Turnbull, B. (2019). Towards the development of realistic botnet dataset in the Internet of Things for network forensic analytics: Bot-IoT dataset. *Future Generation Computer Systems*, 100, 779–796. https://doi.org/10.1016/j.future.2019.05.041
 - Moustafa, N. (2021). A new distributed architecture for evaluating AI-based security systems at the edge: Network TON_IoT datasets. *Sustainable Cities and Society*, 72, 102994. https://doi.org/10.1016/j.scs.2021.102994
 - Neto, E. C. P., Dadkhah, S., Ferreira, R., Zohourian, A., Lu, R., & Ghorbani, A. A. (2023). CICIoT2023: A real-time dataset and benchmark for large-scale attacks in IoT environment. *Sensors*, 23(13), 5941. https://doi.org/10.3390/s23135941
@@ -276,6 +285,8 @@ Un IDS supervisé performant et léger est réalisable : la forêt retenue déte
 - Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
 
 # Annexe A. Reproductibilité et outils
+
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR4_ids>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 PYTHONPATH=. python TR4_ids/01_compare.py       # validation uniquement
@@ -293,10 +304,10 @@ Outils d'assistance : un assistant d'IA générative (Claude, Anthropic) a été
 
 | Point du sujet | Statut | Preuve |
 |---|---|---|
-| 1 Revue et jeu de données | Traité | rapport §2 et §3 |
-| 2 Binaire puis multiclasse, justifiés | Traité | rapport §3 ; `results/comparaison_binaire_val.csv`, `results/comparaison_multiclasse_val.csv` |
+| 1 Revue et jeu de données | Traité | rapport sections 2 et 3 |
+| 2 Binaire puis multiclasse, justifiés | Traité | rapport section 3 ; `results/comparaison_binaire_val.csv`, `results/comparaison_multiclasse_val.csv` |
 | 3 Pipeline sans fuite, 3 modèles | Traité | `src/ml.make_model`, `01_compare.py` |
 | 4 Réglage, seuil, test, rappel, F1, FPR, latence | Traité | `results/best_params.json`, `results/test_final.csv` |
-| 5 Permutation, ablation, limites | Traité | `results/importance_permutation_val.csv`, `results/ablation_val.csv`, rapport §6 |
-| 6 Architecture, blocage automatique | Traité | `figures/architecture_deploiement.png`, rapport §6 |
+| 5 Permutation, ablation, limites | Traité | `results/importance_permutation_val.csv`, `results/ablation_val.csv`, rapport section 6 |
+| 6 Architecture, blocage automatique | Traité | `figures/architecture_deploiement.png`, rapport section 6 |
 | Livrables | Traité | rapport, diagramme, pipelines (`results/*.joblib`), paramètres, confusions, graphiques, coûts, recommandations |

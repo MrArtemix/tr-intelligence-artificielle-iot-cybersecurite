@@ -7,8 +7,9 @@ Système typographique
   Police unique Times New Roman. Titre principal 24 pt gras en capitales ; chapitre (Titre 1) 18 pt gras ;
   section (Titre 2) 16 pt gras ; sous-section (Titre 3) 14 pt gras ; texte 12 pt justifié avec césure ;
   tableaux 10 pt ; légendes et sources 10 pt.
-  Palette : encre #1F2933, bleu nuit #173B57 (titres), sarcelle #147D80 (accents), fond d'encadré #E6F3F1,
-  en-tête de tableau #EAF0F4, filets #B8C4CC. Aucun filet sous les titres.
+  Pages intérieures en monochrome noir (titres, texte, tableaux à filets noirs et gris, encadrés gris).
+  Page de garde aux couleurs de l'UVCI : violet #932493 et vert #14A350, avec les logos de l'UVCI et du MESRS.
+  Sommaire et liens (références, DOI, dépôt GitHub) en bleu lien #0563C1, cliquables. Aucun filet sous les titres.
 Chaîne : pandoc (structure et styles) -> python-docx (couverture, tableaux, encadrés, en-têtes)
          -> LibreOffice (mise à jour du sommaire, export PDF et enregistrement Word final).
 """
@@ -24,7 +25,10 @@ from docx.shared import Pt, RGBColor, Cm
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "livrables"
 FONT = "Times New Roman"
-INK, NAVY, TEAL, MUTED = RGBColor(0x1F, 0x29, 0x33), RGBColor(0x17, 0x3B, 0x57), RGBColor(0x14, 0x7D, 0x80), RGBColor(0x52, 0x61, 0x6B)
+INK = NAVY = RGBColor(0, 0, 0)
+MUTED = RGBColor(0x40, 0x40, 0x40)
+VIOLET, VERT, LIEN = RGBColor(0x93, 0x24, 0x93), RGBColor(0x14, 0xA3, 0x50), RGBColor(0x05, 0x63, 0xC1)
+LOGOS = pathlib.Path(__file__).resolve().parent / "logos"
 RAPPORTS = ["TR1_extraction/rapport_TR1.md", "TR2_qualite/rapport_TR2.md",
             "TR3_robustesse/rapport_TR3.md", "TR4_ids/rapport_TR4.md", "TR5_spam/rapport_TR5.md"]
 
@@ -110,15 +114,19 @@ def reference_docx(path):
             set_font(by[name], 9.5, font="Courier New", color=INK)
             if by[name].type == WD_STYLE_TYPE.PARAGRAPH:
                 by[name].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
-                shade(by[name].element.get_or_add_pPr(), "F4F6F8")
+                shade(by[name].element.get_or_add_pPr(), "F5F5F5")
     for i in range(1, 4):
         s = by.get(f"toc {i}")
         if s is None:
             s = st.add_style(f"TOC {i}", WD_STYLE_TYPE.PARAGRAPH)
-        set_font(s, 12 if i == 1 else 11, bold=(i == 1), color=INK)
+        set_font(s, 12 if i == 1 else 11, bold=(i == 1), color=LIEN)
         s.paragraph_format.left_indent = Cm(0.6 * (i - 1)); s.paragraph_format.space_after = Pt(3 if i == 1 else 1)
         s.paragraph_format.space_before = Pt(6 if i == 1 else 0)
-    # Encadré : fond sarcelle clair, filet gauche
+    # Liens hypertextes : bleu lien souligné
+    hl = by.get("hyperlink")
+    if hl is not None:
+        set_font(hl, color=LIEN); hl.font.underline = True
+    # Encadré : fond gris clair, filet gauche noir
     enc = st.add_style("Encadré", WD_STYLE_TYPE.PARAGRAPH)
     enc.base_style = by["body text"]
     set_font(enc, 12, color=INK)
@@ -126,8 +134,8 @@ def reference_docx(path):
     pf.left_indent = Cm(0.35); pf.right_indent = Cm(0.35); pf.space_before = Pt(10); pf.space_after = Pt(12)
     pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY; pf.line_spacing = 1.15
     ppr = enc.element.get_or_add_pPr()
-    para_border(ppr, ("left",), color="147D80", sz=24, space=8)
-    shade(ppr, "E6F3F1")
+    para_border(ppr, ("left",), color="000000", sz=24, space=8)
+    shade(ppr, "F2F2F2")
     # Police par défaut du document et de tous les styles : Times New Roman
     dd = d.styles.element.find(qn("w:docDefaults"))
     if dd is not None:
@@ -186,9 +194,9 @@ def style_table(t, key_figures=False):
     tblpr = t._tbl.tblPr
     for b in tblpr.findall(qn("w:tblBorders")): tblpr.remove(b)
     b = el("w:tblBorders")
-    b.append(el("w:top", w_val="single", w_sz=8, w_color="173B57"))
-    b.append(el("w:bottom", w_val="single", w_sz=8, w_color="173B57"))
-    b.append(el("w:insideH", w_val="single", w_sz=4, w_color="B8C4CC"))
+    b.append(el("w:top", w_val="single", w_sz=8, w_color="000000"))
+    b.append(el("w:bottom", w_val="single", w_sz=8, w_color="000000"))
+    b.append(el("w:insideH", w_val="single", w_sz=4, w_color="A6A6A6"))
     for side in ("left", "right", "insideV"):
         b.append(el(f"w:{side}", w_val="nil"))
     tblpr.append(b)
@@ -204,7 +212,7 @@ def style_table(t, key_figures=False):
             trpr.append(el("w:tblHeader"))
         for j, c in enumerate(row.cells):
             if i == 0:
-                shade(c._tc.get_or_add_tcPr(), "EAF0F4")
+                shade(c._tc.get_or_add_tcPr(), "F2F2F2")
             for p in c.paragraphs:
                 p.paragraph_format.space_after = Pt(1); p.paragraph_format.space_before = Pt(1)
                 p.paragraph_format.line_spacing = 1.0
@@ -246,32 +254,81 @@ def field_run(p, instr, size=9, color=MUTED):
         set_font(r, size, color=color)
 
 
+def lien_hypertexte(p, url, texte, size=11):
+    rid = p.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+    h = el("w:hyperlink"); h.set(qn("r:id"), rid)
+    r = el("w:r"); rpr = el("w:rPr")
+    rpr.append(el("w:rFonts", w_ascii=FONT, w_hAnsi=FONT, w_cs=FONT))
+    rpr.append(el("w:color", w_val="0563C1")); rpr.append(el("w:sz", w_val=int(size * 2))); rpr.append(el("w:u", w_val="single"))
+    r.append(rpr); t = el("w:t"); t.text = texte; r.append(t); h.append(r); p._p.append(h)
+
+
 def build(docx_path, meta):
     d = Document(docx_path)
     body = d.element.body
     first = body[0]
-    # Couverture
+    # Couverture : logos, institution, titre, auteur, encadrant
     cover = []
-    cover.append(new_par(d, meta["etablissement"], 12, True, color=NAVY, before=0, after=2))
-    cover.append(new_par(d, meta["formation"], 12, color=MUTED, after=0))
-    cover.append(new_par(d, "", before=150))
-    cover.append(new_par(d, meta["serie"], 13, True, color=TEAL, after=8, caps=True))
-    rule = new_par(d, "", after=14)
-    para_border(rule._p.get_or_add_pPr(), ("top",), color="147D80", sz=18, space=1)
-    rule.paragraph_format.right_indent = Cm(11)
-    cover.append(rule)
-    cover.append(new_par(d, meta["title"], 24, True, color=NAVY, after=14, caps=True))
-    cover.append(new_par(d, meta["subtitle"], 14, italic=True, color=MUTED, after=0))
-    cover.append(new_par(d, "", before=170))
-    for k, v in (("Auteur", meta["author"]), ("Encadrant", meta["encadrant"]),
-                 ("Date", meta["date"]), ("Statut", meta["version"])):
-        p = new_par(d, "", after=4)
-        r = p.add_run(f"{k} : "); set_font(r, 12, True, color=NAVY)
-        r = p.add_run(v); set_font(r, 12, color=INK)
-        cover.append(p)
+    t = d.add_table(rows=1, cols=3)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tblpr = t._tbl.tblPr
+    b = el("w:tblBorders")
+    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        b.append(el(f"w:{side}", w_val="nil"))
+    tblpr.append(b)
+    tblpr.append(el("w:tblLayout", w_type="fixed"))
+    for j, (w, contenu) in enumerate(((4.6, "uvci_rogne.png"), (6.2, None), (5.2, "mesrs_rogne.png"))):
+        c = t.rows[0].cells[j]; c.width = Cm(w)
+        c.vertical_alignment = 1
+        p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if contenu:
+            p.add_run().add_picture(str(LOGOS / contenu), width=Cm(w - 0.7))
+        else:
+            p.add_run().add_picture(str(LOGOS / "armoiries.png"), height=Cm(2.3))
+            p.runs[-1].add_break()
+            for k, (txt, sz, bold, col) in enumerate((("RÉPUBLIQUE DE\u00a0CÔTE\u00a0D'IVOIRE", 11, True, INK), ("Union · Discipline · Travail", 10, False, MUTED))):
+                r = p.add_run(txt); set_font(r, sz, bold, italic=not bold, color=col)
+                if k == 0: r.add_break()
+    for j, gc in enumerate(t._tbl.tblGrid.findall(qn("w:gridCol"))):
+        gc.set(qn("w:w"), str(int((4.6, 6.2, 5.2)[j] * 567)))
+    cover.append(t)
+    regle = new_par(d, "", before=10, after=10)
+    para_border(regle._p.get_or_add_pPr(), ("bottom",), color="14A350", sz=12, space=1)
+    cover.append(regle)
+    cover.append(new_par(d, meta["etablissement"], 14, True, color=VIOLET, align="C", after=2))
+    cover.append(new_par(d, meta["formation"], 12, color=VERT, align="C", after=0, bold=True))
+    cover.append(new_par(d, "", before=70))
+    cover.append(new_par(d, meta["serie"], 13, True, color=VERT, align="C", after=10, caps=True))
+    cadre = new_par(d, meta["title"], 24, True, color=VIOLET, align="C", after=0, caps=True)
+    para_border(cadre._p.get_or_add_pPr(), ("top", "bottom"), color="932493", sz=18, space=10)
+    cover.append(cadre)
+    cover.append(new_par(d, meta["subtitle"], 14, italic=True, color=VERT, align="C", before=16, after=0))
+    cover.append(new_par(d, "", before=80))
+    info = d.add_table(rows=1, cols=2)
+    info.alignment = WD_TABLE_ALIGNMENT.CENTER
+    b = el("w:tblBorders")
+    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        b.append(el(f"w:{side}", w_val="nil"))
+    info._tbl.tblPr.append(b)
+    for j, (titre, lignes) in enumerate((("Présenté par", [meta["author"], "Étudiant en Master II"]),
+                                         ("Sous la direction de", [meta["encadrant"], "Enseignant"]))):
+        c = info.rows[0].cells[j]; c.width = Cm(8)
+        p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.RIGHT
+        r = p.add_run(titre); set_font(r, 11, italic=True, color=VERT); r.add_break()
+        r = p.add_run(lignes[0]); set_font(r, 13, True, color=VIOLET); r.add_break()
+        r = p.add_run(lignes[1]); set_font(r, 10.5, color=MUTED)
+    cover.append(info)
+    cover.append(new_par(d, "", before=60))
+    pied = new_par(d, "Année académique 2026-2027", 11, color=MUTED, align="C", after=2)
+    para_border(pied._p.get_or_add_pPr(), ("top",), color="14A350", sz=12, space=6)
+    cover.append(pied)
+    pd = new_par(d, "", 10, align="C")
+    r = pd.add_run("Dépôt du code : "); set_font(r, 10, color=MUTED)
+    lien_hypertexte(pd, meta["depot"], meta["depot"].replace("https://", ""), 10)
+    cover.append(pd)
     cover.append(page_break_par(d))
     for p in cover:
-        first.addprevious(p._p)
+        first.addprevious(p._tbl if hasattr(p, "_tbl") else p._p)
     # Saut de page après le sommaire
     sdt = body.find(qn("w:sdt"))
     if sdt is not None:
@@ -284,14 +341,14 @@ def build(docx_path, meta):
         s.different_first_page_header_footer = True
         hp = s.header.paragraphs[0]; hp.text = ""; hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         r = hp.add_run(f"{meta['serie']} · {meta['title']}"); set_font(r, 9, italic=True, color=MUTED)
-        para_border(hp._p.get_or_add_pPr(), ("bottom",), color="B8C4CC", sz=4, space=4)
+        para_border(hp._p.get_or_add_pPr(), ("bottom",), color="A6A6A6", sz=4, space=4)
         fp = s.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = fp.add_run(f"{meta['author']} · UVCI · page "); set_font(r, 9, color=MUTED)
         field_run(fp, "PAGE")
         r = fp.add_run(" sur "); set_font(r, 9, color=MUTED)
         field_run(fp, "NUMPAGES")
     # Tableaux
-    for t in d.tables:
+    for t in d.tables[2:]:
         key = t.rows[0].cells[0].text.strip() == "Indicateur"
         style_table(t, key_figures=key)
     # Paragraphes particuliers
@@ -366,8 +423,20 @@ def read_meta(text):
     return {k: v.strip().strip('"') for k, v in (l.split(":", 1) for l in y.splitlines() if ":" in l)}
 
 
+def lier_urls(t):
+    out, code = [], False
+    for line in t.split("\n"):
+        if line.startswith("```"):
+            code = not code
+        if not code:
+            line = re.sub(r"(?<![<(`/])(https?://[^\s<>|`)]+?)([.,;]?)(?=\s|$|\|)", r"<\1>\2", line)
+        out.append(line)
+    return "\n".join(out)
+
+
 def prepare_md(text):
     t = re.sub(r"^---\n.*?\n---\n", "", text, flags=re.S)
+    t = lier_urls(t)
     t = re.sub(r"(?<=\d) (?=\d{3}\b)", "\u00a0", t)
     t = re.sub(r"(?<=\d) (?=(%|Mo|Ko|Go|ms|s\b|cm|flux|trames|octets|messages|SMS))", "\u00a0", t)
     t = re.sub(r" ([:;!?»])", "\u00a0\\1", t)

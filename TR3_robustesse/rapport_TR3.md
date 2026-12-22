@@ -4,14 +4,17 @@ subtitle: "Estimer honnêtement la généralisation d'un modèle de détection"
 serie: "Travail de recherche TR3"
 author: "Goudi Bernard Gnazou"
 encadrant: "Dr Marcelin SANDJE"
-formation: "Master II Intelligence artificielle, IoT et cybersécurité"
+formation: "Master II Cybersécurité et Internet des objets"
 etablissement: "Université virtuelle de Côte d'Ivoire (UVCI)"
+depot: "https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR3_robustesse"
 date: "Décembre 2026"
 version: "Version 1.0, rapport final"
 ---
 # Résumé exécutif
 
 Un même modèle de détection, une forêt aléatoire entraînée sur sept captures IoT-23, a été évalué selon des protocoles de plus en plus exigeants. En validation croisée aléatoire, il obtient un F1 macro de 0,999 ; en validation croisée groupée par capture, 0,687 en moyenne, avec un pli à 0,382. Sur la tranche plus tardive des mêmes captures, il détecte 100 % des flux malveillants (5 754 sur 5 754). Sur un environnement inédit, une capture Mirai, il n'en détecte plus que 20,3 % (4 066 sur 20 000) : les 13 574 flux d'attaque par déni de service passent presque tous. Sur une famille inconnue (Muhstik), le rappel reste de 91,5 %, mais 57 % des flux bénins de l'appareil déclenchent une alerte. Les variables les plus discriminantes en développement, port de destination et volumes émis, sont aussi celles qui dérivent le plus (PSI de 4 à 8). **Seul un protocole qui sépare les captures, et donc les équipements, estime honnêtement la généralisation** ; le découpage aléatoire la surestime de plus de 30 points de F1.
+
+**Mots-clés :** *généralisation ; validation croisée groupée ; fuite de données ; dérive des données ; PSI ; forêt aléatoire ; IoT-23.*
 
 ::: {custom-style="Encadré"}
 **Message principal.** Le découpage aléatoire surestime la généralisation de 31 points de F1 macro. Seul un protocole qui sépare les captures, donc les équipements, donne une estimation honnête : le modèle, parfait sur la suite chronologique des captures connues, ne détecte plus que 20 % des attaques d'une capture Mirai inédite.
@@ -29,6 +32,12 @@ Un même modèle de détection, une forêt aléatoire entraînée sur sept captu
 | Seuil fixé sur les prédictions hors pli | 0,03 | `results/config_figee.json` |
 
 *Toutes les valeurs proviennent des fichiers cités, produits par les scripts du dossier.*
+
+# Abstract
+
+A single detection model, a random forest trained on seven IoT-23 captures, was evaluated under increasingly demanding protocols. Random cross-validation yields a macro F1 of 0.999; cross-validation grouped by capture yields 0.687 on average, with one fold at 0.382. On the later slice of the same captures, the model detects 100% of malicious flows (5,754 of 5,754). On an unseen environment, a Mirai capture, it detects only 20.3% (4,066 of 20,000): almost all of the 13,574 denial-of-service flows go through. On an unknown family (Muhstik), recall remains at 91.5%, but 57% of the device's benign flows raise an alert. The most discriminative variables during development, destination port and sent volumes, are also those that drift the most (PSI from 4 to 8). Only a protocol that separates captures, and therefore devices, gives an honest estimate of generalisation; random splitting overestimates it by more than 30 F1 points.
+
+**Keywords:** *generalisation; grouped cross-validation; data leakage; data drift; population stability index; random forest; IoT-23.*
 
 **Sigles et abréviations**
 
@@ -238,16 +247,18 @@ Ce chapitre traduit les résultats en décisions pour une organisation qui voudr
 
 Le protocole qui estime le mieux la généralisation est celui qui **sépare les groupes de dépendance**, ici les captures, à toutes les étapes : validation croisée groupée pour le réglage, évaluation finale sur des captures et des familles jamais vues. Le découpage aléatoire, que l'organisation avait utilisé, surestime la performance de 31 points de F1 macro, et le découpage chronologique sur les mêmes appareils ne dit rien des nouveaux équipements. **Nous recommandons de ne pas déployer ce modèle comme détecteur autonome** : il manque 80 % des flux d'une capture Mirai inédite et produit 57 % de faux positifs sur un appareil infecté par une famille inconnue. Il peut servir de signal parmi d'autres, sous surveillance de la dérive, avec un réentraînement contrôlé. Prochaines étapes : ajouter des captures saines et des familles variées, évaluer en « laisser une capture de côté » sur l'ensemble d'IoT-23, et tester des caractéristiques moins liées au scénario (TR1 : fragments, incohérences de drapeaux, périodicité).
 
-
 # Références
 
-- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988.
+- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
 - Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
+- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR3_robustesse
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
-- Pendlebury, F., Pierazzi, F., Jordaney, R., Kinder, J., & Cavallaro, L. (2019). TESSERACT: Eliminating experimental bias in malware classification across space and time. *28th USENIX Security Symposium*, 729–746.
+- Pendlebury, F., Pierazzi, F., Jordaney, R., Kinder, J., & Cavallaro, L. (2019). TESSERACT: Eliminating experimental bias in malware classification across space and time. *28th USENIX Security Symposium*, 729–746. https://www.usenix.org/conference/usenixsecurity19/presentation/pendlebury
 - Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
 
 # Annexe A. Reproductibilité et outils
+
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR3_robustesse>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 PYTHONPATH=. python TR3_robustesse/01_splits.py        # une seule fois, partitions figées
@@ -265,10 +276,10 @@ Outils d'assistance : un assistant d'IA générative (Claude, Anthropic) a été
 
 | Point du sujet | Statut | Preuve |
 |---|---|---|
-| 1 Métadonnées, dépendances, classes | Traité | `data/dictionnaire.md`, `data/effectifs_bruts.csv`, rapport §3 |
+| 1 Métadonnées, dépendances, classes | Traité | `data/dictionnaire.md`, `data/effectifs_bruts.csv`, rapport section 3 |
 | 2 Aléatoire et groupé, proportions | Traité | `results/cv.csv`, `results/composition_plis.csv` |
 | 3 Absence de chevauchement, pipeline | Traité | colonne `captures_communes` de `results/cv.csv` ; prétraitement dans `src/ml.make_model` |
-| 4 Validation croisée adaptée, réglage sur le développement | Traité | `results/config_figee.json`, rapport §4 |
+| 4 Validation croisée adaptée, réglage sur le développement | Traité | `results/config_figee.json`, rapport section 4 |
 | 5 Famille inconnue | Traité | `results/environnements.csv` (ligne `inconnu`), `results/ventilation.csv` |
-| 6 Environnement inédit, dérive, FP, calibration, surveillance | Traité | `results/derive_psi.csv`, `figures/calibration.png`, `figures/pr.png`, rapport §6 |
+| 6 Environnement inédit, dérive, FP, calibration, surveillance | Traité | `results/derive_psi.csv`, `figures/calibration.png`, `figures/pr.png`, rapport section 6 |
 | Livrables | Traité | plan, index (`data/partitions.csv`, `results/index_plis.csv`), code, métriques, courbes, discussion |

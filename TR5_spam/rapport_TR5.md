@@ -4,14 +4,17 @@ subtitle: "Classer les messages en limitant les faux positifs face aux campagnes
 serie: "Travail de recherche TR5"
 author: "Goudi Bernard Gnazou"
 encadrant: "Dr Marcelin SANDJE"
-formation: "Master II Intelligence artificielle, IoT et cybersécurité"
+formation: "Master II Cybersécurité et Internet des objets"
 etablissement: "Université virtuelle de Côte d'Ivoire (UVCI)"
+depot: "https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR5_spam"
 date: "Décembre 2026"
 version: "Version 1.0, rapport final"
 ---
 # Résumé exécutif
 
 Nous avons construit un filtre de pourriels sur le corpus SMS Spam Collection en comptant un message légitime bloqué dix fois plus cher qu'un pourriel qui passe. Douze combinaisons ont été comparées en validation : sacs de mots ou TF-IDF, unigrammes ou unigrammes et bigrammes, Naive Bayes, régression logistique ou SVM linéaire. Les messages d'une même campagne restent dans la même partition. Le SVM linéaire sur TF-IDF en unigrammes, avec un seuil de 0,805, donne le coût le plus bas. Au test, lancé une seule fois, il bloque 2 messages légitimes sur 965 (taux de faux positifs de 0,21 %) et laisse passer 15 pourriels sur 150 (rappel de 90 %). Les erreurs restantes sont surtout des pourriels qui imitent une notification d'opérateur, ainsi que quelques étiquettes discutables. **Le filtre convient comme dernière couche d'un dispositif qui authentifie d'abord l'expéditeur ; seul, il ne protège pas contre l'hameçonnage ciblé.**
+
+**Mots-clés :** *filtrage de pourriels ; classification de textes ; TF-IDF ; SVM linéaire ; seuil de décision ; coût des erreurs ; SMS Spam Collection.*
 
 ::: {custom-style="Encadré"}
 **Message principal.** Un SVM linéaire sur TF-IDF, avec un seuil fixé pour un coût de 10 par faux positif, bloque 90 % des pourriels de campagnes jamais vues et seulement 0,2 % des messages légitimes. Il doit rester la dernière couche d'un dispositif qui authentifie d'abord l'expéditeur, car il ne voit pas l'hameçonnage ciblé.
@@ -29,6 +32,12 @@ Nous avons construit un filtre de pourriels sur le corpus SMS Spam Collection en
 | Messages légitimes portant un artefact d'anonymisation de la source | 240 (aucun pourriel) | Section 3, `results/termes_influents.csv` |
 
 *Toutes les valeurs proviennent des fichiers cités, produits par les scripts du dossier.*
+
+# Abstract
+
+We built a spam filter on the SMS Spam Collection corpus, counting a blocked legitimate message as ten times more costly than a spam message that gets through. Twelve combinations were compared in validation: bag of words or TF-IDF, unigrams or unigrams and bigrams, Naive Bayes, logistic regression or linear SVM. Messages from the same campaign are kept in the same partition. A linear SVM on unigram TF-IDF with a threshold of 0.805 gives the lowest cost. On the test set, run once, it blocks 2 of 965 legitimate messages (false positive rate 0.21%) and lets 15 of 150 spam messages through (recall 90%). Remaining errors are mostly spam imitating operator notifications, along with a few questionable labels. The filter is suitable as the last layer of a system that first authenticates the sender; on its own, it does not protect against spear phishing.
+
+**Keywords:** *spam filtering; text classification; TF-IDF; linear SVM; decision threshold; cost-sensitive learning; SMS Spam Collection.*
 
 **Sigles et abréviations**
 
@@ -255,20 +264,22 @@ Ce chapitre traduit les résultats en décisions pour une organisation qui voudr
 
 Un filtre lexical simple, avec un seuil choisi selon le coût des erreurs, bloque 90 % des pourriels de campagnes inédites en ne bloquant que 0,2 % des messages légitimes. **Nous recommandons le SVM linéaire sur TF-IDF en unigrammes, avec quarantaine plutôt que suppression, comme dernière couche d'un dispositif** qui commence par l'authentification de l'expéditeur. La limite principale tient au corpus : ancien, anglais, sans métadonnées, avec des sources différentes pour les deux classes, et quelques étiquettes discutables. Les chiffres obtenus sont un ordre de grandeur et non une promesse pour une messagerie réelle. La suite logique serait de constituer un petit corpus local, en français, horodaté et annoté, et d'y suivre le rappel dans le temps.
 
-
 # Références
 
-- Almeida, T. A., Gómez Hidalgo, J. M., & Yamakami, A. (2011). Contributions to the study of SMS spam filtering: New collection and results. *Proceedings of the 11th ACM Symposium on Document Engineering*, 259–262. https://doi.org/10.1145/2034691.2034742
 - Almeida, T. A., & Gómez Hidalgo, J. M. (2011). *SMS Spam Collection* [jeu de données]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CC84
-- Almeida, T. A., Gómez Hidalgo, J. M., & Silva, T. P. (2013). Towards SMS spam filtering: Results under a new dataset. *International Journal of Information Security Science*, 2(1), 1–18.
+- Almeida, T. A., Gómez Hidalgo, J. M., & Silva, T. P. (2013). Towards SMS spam filtering: Results under a new dataset. *International Journal of Information Security Science*, 2(1), 1–18. https://dergipark.org.tr/en/pub/ijiss/article/167834
+- Almeida, T. A., Gómez Hidalgo, J. M., & Yamakami, A. (2011). Contributions to the study of SMS spam filtering: New collection and results. *Proceedings of the 11th ACM Symposium on Document Engineering*, 259–262. https://doi.org/10.1145/2034691.2034742
+- Crocker, D., Hansen, T., & Kucherawy, M. (Éds.). (2011). *DomainKeys Identified Mail (DKIM) signatures* (RFC 6376). RFC Editor. https://www.rfc-editor.org/rfc/rfc6376
+- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR5_spam
 - Herr, T., & Levine, J. (Éds.). (2026). *Domain-based Message Authentication, Reporting, and Conformance (DMARC)* (RFC 9989). RFC Editor. https://www.rfc-editor.org/rfc/rfc9989
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
 - Kitterman, S. (2014). *Sender Policy Framework (SPF) for authorizing use of domains in email, version 1* (RFC 7208). RFC Editor. https://www.rfc-editor.org/rfc/rfc7208
-- Crocker, D., Hansen, T., & Kucherawy, M. (Éds.). (2011). *DomainKeys Identified Mail (DKIM) signatures* (RFC 6376). RFC Editor. https://www.rfc-editor.org/rfc/rfc6376
-- Metsis, V., Androutsopoulos, I., & Paliouras, G. (2006). Spam filtering with Naive Bayes: Which Naive Bayes? *Third Conference on Email and Anti-Spam (CEAS)*.
-- Sahami, M., Dumais, S., Heckerman, D., & Horvitz, E. (1998). A Bayesian approach to filtering junk e-mail. *AAAI Workshop on Learning for Text Categorization*, Technical Report WS-98-05.
+- Metsis, V., Androutsopoulos, I., & Paliouras, G. (2006). Spam filtering with Naive Bayes: Which Naive Bayes? *Third Conference on Email and Anti-Spam (CEAS)*. https://core.ac.uk/works/16760537
+- Sahami, M., Dumais, S., Heckerman, D., & Horvitz, E. (1998). A Bayesian approach to filtering junk e-mail. *AAAI Workshop on Learning for Text Categorization*, Technical Report WS-98-05, 55–62. https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-009.pdf
 
 # Annexe A. Reproductibilité et outils
+
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR5_spam>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 PYTHONPATH=. python TR5_spam/01_corpus.py        # corpus, gabarits, partitions figées
@@ -287,10 +298,10 @@ Outils d'assistance : un assistant d'IA générative (Claude, Anthropic) a été
 
 | Point du sujet | Statut | Preuve |
 |---|---|---|
-| 1 Corpus, classes, langue, doublons, campagnes | Traité | `results/corpus_stats.csv`, rapport §3 |
-| 2 Tokenisation, BoW, TF-IDF, n-grammes, traitements justifiés | Traité | `src/tr5.py`, rapport §3 et §4 |
+| 1 Corpus, classes, langue, doublons, campagnes | Traité | `results/corpus_stats.csv`, rapport section 3 |
+| 2 Tokenisation, BoW, TF-IDF, n-grammes, traitements justifiés | Traité | `src/tr5.py`, rapport sections 3 et 4 |
 | 3 Trois modèles, vocabulaire appris sur le train | Traité | `02_train.py`, `results/vocabulaire.csv` |
 | 4 Validation, seuil selon les coûts | Traité | `results/comparaison_val.csv`, `results/sensibilite_cout_val.csv`, `figures/cout_seuil.png` |
-| 5 Test, FP, FN, limites | Traité | `results/test.csv`, `results/erreurs.csv`, `figures/confusion_test.png`, rapport §6 |
-| 6 SPF, DKIM, DMARC, réputation, quarantaine, antivirus, sensibilisation, pourriel et hameçonnage | Traité | rapport §6.3 et §6.4, `figures/dispositif_filtrage.png` |
+| 5 Test, FP, FN, limites | Traité | `results/test.csv`, `results/erreurs.csv`, `figures/confusion_test.png`, rapport section 6 |
+| 6 SPF, DKIM, DMARC, réputation, quarantaine, antivirus, sensibilisation, pourriel et hameçonnage | Traité | rapport sections 6.3 et 6.4, `figures/dispositif_filtrage.png` |
 | Livrables | Traité | corpus référencé, code, vocabulaire, confusions, comparatif, erreurs, schéma |
