@@ -1,0 +1,22 @@
+digraph G {
+  rankdir=LR; bgcolor=white; nodesep=0.3; ranksep=0.45; dpi=200;
+  node [shape=box, style="rounded,filled", fontname="Liberation Serif", fontsize=11, color="#37474F", penwidth=1.1, margin="0.15,0.08"];
+  edge [color="#37474F", fontname="Liberation Serif", fontsize=9, fontcolor="#455A64", arrowsize=0.7];
+  msg [label="Courriel entrant", fillcolor="#ECEFF1"];
+  auth [label="SPF, DKIM, DMARC\nauthentification\ndu domaine", fillcolor="#DCE8F5"];
+  rep [label="Réputation\nIP, domaine, URL", fillcolor="#DCE8F5"];
+  av [label="Antivirus et\nanalyse des liens\net pièces jointes", fillcolor="#DCE8F5"];
+  clf [label="Classifieur de contenu\nSVM linéaire, TF-IDF\nseuil 0,805", fillcolor="#DFF0E0"];
+  inbox [label="Boîte de réception", fillcolor="#DFF0E0"];
+  q [label="Quarantaine\nrésumé quotidien,\nlibération possible", fillcolor="#FCE9D2"];
+  users [label="Utilisateurs sensibilisés\nbouton « signaler »", fillcolor="#DCE8F5"];
+  rev [label="Revue des signalements\net réentraînement", fillcolor="#F8DADA"];
+  msg -> auth -> rep -> av -> clf;
+  clf -> inbox [label="score < seuil"];
+  clf -> q [label="score ≥ seuil"];
+  auth -> q [label="échec DMARC\n(p=quarantine)", style=dashed];
+  av -> q [label="charge\nmalveillante", style=dashed];
+  inbox -> users; q -> users [label="libérations"];
+  users -> rev [label="signalements"];
+  rev -> clf [style=dashed, constraint=false, label="nouvelle version validée"];
+}

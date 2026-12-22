@@ -1,0 +1,7 @@
+split,label,n
+test,ham,965
+test,spam,150
+train,ham,2897
+train,spam,447
+val,ham,965
+val,spam,150

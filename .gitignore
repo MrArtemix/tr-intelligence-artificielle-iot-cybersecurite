@@ -1,0 +1,72 @@
+# Données brutes et extraits PCAP : non redistribués (voir outils/telecharger_donnees.sh)
+data/raw/
+TR1_extraction/results/*.pcap
+
+# Données générées par les scripts (régénérables) - pas de suivi versionnel
+data/dataset.csv.gz
+data/partitions.csv
+data/effectifs_*.csv
+data/sms.csv.gz
+
+# Modèles entraînés (binaires, régénérables)
+*.joblib
+
+# Environnement Python
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+service-account*.json
+
+# Databases, dumps and backups
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.bak
+*.backup
+*.orig
+*~
+
+# Logs and local exports
+*.log
+*.tmp
+*.temp
+
+# IDE and tooling caches
+.idea/
+.vscode/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.ipynb_checkpoints/
+
+# Conda environments
+.conda/
+
+# Archives and temporary datasets
+*.zip
+*.tar
+*.tar.gz
+*.tgz

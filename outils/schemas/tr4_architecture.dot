@@ -1,0 +1,21 @@
+digraph G {
+  rankdir=LR; bgcolor=white; nodesep=0.3; ranksep=0.55; dpi=200;
+  node [shape=box, style="rounded,filled", fontname="Liberation Serif", fontsize=11, color="#37474F", penwidth=1.1, margin="0.15,0.08"];
+  edge [color="#37474F", fontname="Liberation Serif", fontsize=9, fontcolor="#455A64", arrowsize=0.7];
+  iot [label="Objets IoT\ncapteurs, caméras,\npasserelles", fillcolor="#ECEFF1"];
+  zeek [label="Miroir de port\n+ Zeek (conn.log)", fillcolor="#DCE8F5"];
+  sig [label="Règles et signatures\n(Suricata, listes d'IoC)", fillcolor="#DCE8F5"];
+  ids [label="IDS supervisé\nforêt aléatoire, seuil 0,56", fillcolor="#DFF0E0"];
+  ano [label="Détection d'anomalies\n(écart au profil\nde chaque équipement)", fillcolor="#DCE8F5"];
+  siem [label="SIEM\ncorrélation, déduplication,\npriorisation", fillcolor="#FCE9D2"];
+  ana [label="Analyste\nvalidation humaine", fillcolor="#F8DADA"];
+  conf [label="Confinement réversible\ntemporaire, journalisé", fillcolor="#F8DADA"];
+  prot [label="Liste d'équipements\nprotégés", fillcolor="#ECEFF1"];
+  re [label="Réentraînement contrôlé\ncomparaison sur jeu figé,\ndéploiement progressif", fillcolor="#DFF0E0"];
+  iot -> zeek; zeek -> sig; zeek -> ids; zeek -> ano;
+  sig -> siem; ids -> siem; ano -> siem; siem -> ana;
+  ana -> conf [label="alerte confirmée"];
+  prot -> conf [style=dashed, label="vérifiée avant\ntoute action"];
+  ana -> re [label="FP et FN\nconfirmés"];
+  re -> ids [style=dashed, constraint=false, label="nouvelle version"];
+}

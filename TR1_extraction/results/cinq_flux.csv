@@ -1,0 +1,6 @@
+flux,cle,maison_15_120_flux,maison_15_120_paquets,maison_15_120_octets,nfstream_15_120_flux,nfstream_15_120_paquets,nfstream_15_120_octets,nfstream_5_120_flux,nfstream_5_120_paquets,nfstream_5_120_octets,nfstream_120_1800_flux,nfstream_120_1800_paquets,nfstream_120_1800_octets,nfstream_sans_reassemblage_15_120_flux,nfstream_sans_reassemblage_15_120_paquets,nfstream_sans_reassemblage_15_120_octets,application_nfstream
+F1 inondation UDP fragmentée,192.168.1.195:44924|74.91.117.248:5376|17,0,0,0,0,0,0,0,0,0,0,0,0,1,18444,27924216,
+F2 canal IRC de commande,185.244.25.235:6667|192.168.1.195:53332|6,107,528,55571,107,528,55571,141,528,55571,5,528,55571,107,528,55571,IRC
+F3 SYN au port source 0,192.168.1.195:0|66.67.61.168:63798|6,1,18552,1113120,1,18552,1113120,1,18552,1113120,1,18552,1113120,1,18552,1113120,Unknown
+F4 inondation TCP vers le port 80,123.59.209.185:80|192.168.1.195:65279|6,1,14159,15263402,1,14159,15263402,1,14159,15263402,1,14159,15263402,1,14159,15263402,HTTP
+F5 synchronisation NTP,147.231.100.5:123|192.168.1.195:123|17,775,1477,132930,775,1477,132930,775,1477,132930,33,1477,132930,775,1477,132930,NTP

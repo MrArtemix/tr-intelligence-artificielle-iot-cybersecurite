@@ -1,0 +1,47 @@
+# Configuration commune aux cinq travaux de recherche (TR1 à TR5).
+# Toute modification après le gel des partitions doit être notée dans le STATUS du TR concerné.
+seed: 42
+
+data:
+  iot23: data/raw/iot23          # fichiers <capture>.labeled (conn.log.labeled de Zeek)
+  sms: data/raw/SMSSpamCollection
+
+# TR1, politique de flux et fenêtres d'agrégation
+flows:
+  idle_timeout_s: 15
+  active_timeout_s: 120
+  windows_s: [10, 60]
+
+# TR2 à TR4, captures IoT-23 par rôle
+#   dev     : développement (train / val / test_tr2 / test_tr4, découpage chronologique par capture)
+#   env     : environnement inédit (TR3)
+#   unknown : famille d'attaque jamais vue (TR3, TR4), Muhstik
+captures:
+  dev:
+    - CTU-IoT-Malware-Capture-1-1     # Hide and Seek
+    - CTU-IoT-Malware-Capture-8-1     # Hakai
+    - CTU-IoT-Malware-Capture-20-1    # Torii (échangée avec 34-1 : 16 flux malveillants < 30)
+    - CTU-IoT-Malware-Capture-21-1    # Torii (échangée avec 34-1 : 14 flux malveillants < 30)
+    - CTU-IoT-Malware-Capture-42-1    # Trojan
+    - CTU-Honeypot-Capture-4-1        # Philips HUE, sain
+    - CTU-Honeypot-Capture-5-1        # Amazon Echo, sain
+  env:
+    - CTU-IoT-Malware-Capture-34-1    # Mirai (même capture que le PCAP de TR1)
+    - CTU-Honeypot-Capture-7-1        # Somfy, sain (sous-dossier Somfy-01)
+  unknown:
+    - CTU-IoT-Malware-Capture-3-1     # Muhstik
+
+sampling:
+  max_per_capture_per_class: 20000
+
+chrono_split:
+  train: 0.50
+  val: 0.20
+  test_tr2: 0.15
+  # le reste (0.15) forme test_tr4
+
+# TR5, coûts d'erreur du filtre de pourriels
+tr5:
+  cost_fp: 10
+  cost_fn: 1
+  sensitivity_cost_fp: [1, 5, 10, 20, 50]

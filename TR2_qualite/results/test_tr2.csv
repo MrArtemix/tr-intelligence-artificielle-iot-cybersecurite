@@ -1,0 +1,2 @@
+variante,n,positifs,f1_macro,rappel,precision,fpr,tn,fp,fn,tp
+Toutes,9472,4189,0.9993580846634282,1.0,0.998569725864124,0.001135718341851221,5277,6,0,4189

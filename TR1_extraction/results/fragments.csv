@@ -1,0 +1,7 @@
+ip.dst,ip.proto,rang_fragment,fragments,octets
+1.1.1.1,17,dernier,719,846982
+1.1.1.1,17,intermediaire,719,1088566
+1.1.1.1,17,premier,719,1088566
+74.91.117.248,17,dernier,18444,21727032
+74.91.117.248,17,intermediaire,18444,27924216
+74.91.117.248,17,premier,18444,27924216

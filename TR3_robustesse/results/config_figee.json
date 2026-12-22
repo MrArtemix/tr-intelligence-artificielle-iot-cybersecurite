@@ -1,0 +1,5 @@
+{
+  "max_depth": null,
+  "min_leaf": 1,
+  "seuil": 0.03
+}

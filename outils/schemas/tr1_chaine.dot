@@ -1,0 +1,17 @@
+digraph G {
+  rankdir=LR; bgcolor=white; nodesep=0.35; ranksep=0.45; dpi=200;
+  node [shape=box, style="rounded,filled", fontname="Liberation Serif", fontsize=11, color="#37474F", penwidth=1.1, margin="0.15,0.08"];
+  edge [color="#37474F", fontname="Liberation Serif", fontsize=9, fontcolor="#455A64", arrowsize=0.7];
+  pcap [label="PCAP IoT-23\nCTU-IoT-Malware-Capture-34-1\n233 865 trames, 24 h", fillcolor="#ECEFF1"];
+  head [label="editcap\n200 000 premières trames\n(head.pcap)", fillcolor="#DCE8F5"];
+  filt [label="TShark, filtre d'affichage\nip && (tcp || udp) && !icmp\n(sample.pcap, 157 206 trames)", fillcolor="#DCE8F5"];
+  fld [label="TShark -T fields\n15 champs par paquet\n(packets.csv)", fillcolor="#DCE8F5"];
+  mai [label="Constructeur maison\n5-uplet bidirectionnel\ninactivité 15 s, actif 120 s", fillcolor="#DFF0E0"];
+  nf [label="NFStream 6.6\nmême politique\n(+ étiquette nDPI)", fillcolor="#FCE9D2"];
+  win [label="Agrégats par équipement\nfenêtres de 10 s et 60 s", fillcolor="#DFF0E0"];
+  cmp [label="Comparaison\nflux à flux, fenêtres,\ncoût, atypiques", fillcolor="#F8DADA"];
+  pcap -> head -> filt -> fld;
+  fld -> mai; fld -> win; filt -> nf [label="même fichier"];
+  mai -> cmp; nf -> cmp; win -> cmp;
+  {rank=same; mai; nf; win}
+}
