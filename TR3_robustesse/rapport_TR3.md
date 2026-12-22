@@ -58,23 +58,25 @@ L'organisation dispose d'un IDS qui affiche d'excellents résultats sur un test 
 
 Nous comparons pour cela deux validations croisées, puis nous évaluons un modèle figé sur trois jeux de difficulté croissante : la suite chronologique des captures d'apprentissage, des captures inédites et une famille de logiciel malveillant absente du développement.
 
+La suite du document est organisée comme suit. La section 2 situe le travail dans la littérature ; la section 3 décrit les données ; la section 4 présente la méthode ; la section 5 rapporte les résultats, que la section 6 discute avec leurs limites. La section 7 traduit ces résultats en enjeux et en recommandations, et la section 8 conclut. Les annexes réunissent les éléments de reproductibilité et la correspondance avec le sujet.
+
 # 2. État de l'art
 
 **Tableau 1. Sources mobilisées**
 
 | Source | Apport | Usage ici |
 |---|---|---|
-| Arp et al. (2022) | Revue de 30 articles de sécurité : biais d'échantillonnage, fuite, corrélations parasites et évaluation trop optimiste sont répandus | Hypothèse H1, lecture des scores proches de 1 |
-| Pendlebury et al. (2019) | TESSERACT : biais temporel et spatial, il faut entraîner sur le passé, tester sur le futur et respecter des proportions réalistes | Découpage chronologique, environnement inédit |
-| Kaufman et al. (2012) | Fuite : information indisponible au moment réel de la prédiction | Exclusion des identifiants, prétraitement dans le pipeline |
-| Sommer et Paxson (2010) | En détection d'intrusion, le trafic varie énormément d'un réseau à l'autre et les erreurs coûtent cher | Importance du FPR et du comportement hors du laboratoire |
-| Garcia, Parmisano et Erquiaga (2020) | IoT-23 : chaque capture correspond à un appareil, un logiciel malveillant et une période | Groupe naturel pour la validation |
+| Arp et al. [\[1\]](#ref-1) | Revue de 30 articles de sécurité : biais d'échantillonnage, fuite, corrélations parasites et évaluation trop optimiste sont répandus | Hypothèse H1, lecture des scores proches de 1 |
+| Pendlebury et al. [\[2\]](#ref-2) | TESSERACT : biais temporel et spatial, il faut entraîner sur le passé, tester sur le futur et respecter des proportions réalistes | Découpage chronologique, environnement inédit |
+| Kaufman et al. [\[3\]](#ref-3) | Fuite : information indisponible au moment réel de la prédiction | Exclusion des identifiants, prétraitement dans le pipeline |
+| Sommer et Paxson [\[4\]](#ref-4) | En détection d'intrusion, le trafic varie énormément d'un réseau à l'autre et les erreurs coûtent cher | Importance du FPR et du comportement hors du laboratoire |
+| Garcia, Parmisano et Erquiaga [\[5\]](#ref-5) | IoT-23 : chaque capture correspond à un appareil, un logiciel malveillant et une période | Groupe naturel pour la validation |
 
 Ces travaux convergent sur un point : en sécurité, la façon de découper les données décide en grande partie du score obtenu. Quand des exemples très proches (ici, des connexions d'une même capture) se retrouvent des deux côtés, le modèle peut apprendre à reconnaître la source plutôt que le comportement.
 
 # 3. Données
 
-**Jeu.** IoT-23 (Garcia, Parmisano et Erquiaga, 2020), Stratosphere Laboratory, CTU Prague, licence CC BY 4.0 ; journaux Zeek `conn.log.labeled`. Dix captures (empreintes dans `data/raw/iot23/SHA256SUMS.txt`).
+**Jeu.** IoT-23 [\[5\]](#ref-5), Stratosphere Laboratory, CTU Prague, licence CC BY 4.0 ; journaux Zeek `conn.log.labeled`. Dix captures (empreintes dans `data/raw/iot23/SHA256SUMS.txt`).
 
 **Dépendances.** Les flux d'une même capture partagent un appareil, un logiciel malveillant, un réseau et une période. Ils ne sont pas indépendants : un balayage produit des milliers de connexions presque identiques (54 % de doublons exacts dans le train, voir TR2). La capture est donc le groupe à respecter.
 
@@ -195,7 +197,7 @@ Le choix des hyperparamètres compte peu (de 0,662 à 0,687 en CV groupée) : la
 
 **Pourquoi le DDoS passe.** Le développement ne contient aucune attaque par déni de service. Les flux DDoS de Mirai (paquets forgés, ports et volumes inhabituels, voir F3 et F4 en TR1) ne ressemblent ni aux balayages ni aux canaux de commande appris, et le modèle les range avec le trafic bénin, avec une forte confiance. À l'inverse, le canal de commande de Mirai est détecté à 64 %, parce qu'il ressemble à ceux de Hakai et de Hide and Seek. Un IDS supervisé reconnaît ce qu'il a appris, pas une attaque en général.
 
-**Famille inconnue : bon rappel, alertes inexploitables.** Muhstik fait surtout du balayage horizontal, un comportement présent en développement : il est détecté à 91 %. Mais 57 % des flux bénins de l'appareil infecté sont aussi signalés. Deux causes probables se combinent : le seuil très bas (0,03) et le fait que ces flux « bénins » viennent d'un appareil compromis, dont le trafic ordinaire diffère de celui des appareils du train. Sur un réseau réel, ce taux de faux positifs noierait l'analyste (Sommer et Paxson, 2010).
+**Famille inconnue : bon rappel, alertes inexploitables.** Muhstik fait surtout du balayage horizontal, un comportement présent en développement : il est détecté à 91 %. Mais 57 % des flux bénins de l'appareil infecté sont aussi signalés. Deux causes probables se combinent : le seuil très bas (0,03) et le fait que ces flux « bénins » viennent d'un appareil compromis, dont le trafic ordinaire diffère de celui des appareils du train. Sur un réseau réel, ce taux de faux positifs noierait l'analyste [\[4\]](#ref-4).
 
 **Calibration et faux positifs.** Un seuil choisi sur des prédictions hors pli groupées est plus honnête qu'un seuil choisi sur la validation, mais il hérite de la mauvaise calibration du modèle hors domaine. Sur l'environnement initial, il coûte peu (37 faux positifs sur 6 875) ; ailleurs, il amplifie les erreurs. Une calibration explicite (régression isotone sur des données de plusieurs captures) et un seuil propre à chaque type d'équipement seraient à étudier.
 
@@ -249,16 +251,21 @@ Le protocole qui estime le mieux la généralisation est celui qui **sépare les
 
 # Références
 
-- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
-- Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
-- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR3_robustesse
-- Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
-- Pendlebury, F., Pierazzi, F., Jordaney, R., Kinder, J., & Cavallaro, L. (2019). TESSERACT: Eliminating experimental bias in malware classification across space and time. *28th USENIX Security Symposium*, 729–746. https://www.usenix.org/conference/usenixsecurity19/presentation/pendlebury
-- Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
+[\[1\]]{#ref-1} Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
+
+[\[2\]]{#ref-2} Pendlebury, F., Pierazzi, F., Jordaney, R., Kinder, J., & Cavallaro, L. (2019). TESSERACT: Eliminating experimental bias in malware classification across space and time. *28th USENIX Security Symposium*, 729–746. https://www.usenix.org/conference/usenixsecurity19/presentation/pendlebury
+
+[\[3\]]{#ref-3} Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
+
+[\[4\]]{#ref-4} Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
+
+[\[5\]]{#ref-5} Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
+
+[\[6\]]{#ref-6} Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR3_robustesse
 
 # Annexe A. Reproductibilité et outils
 
-**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR3_robustesse>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR3_robustesse> [\[6\]](#ref-6). Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 PYTHONPATH=. python TR3_robustesse/01_splits.py        # une seule fois, partitions figées

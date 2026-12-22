@@ -62,25 +62,27 @@ We compared a decision tree, a random forest and an RBF-kernel SVM for detecting
 
 Une administration veut renforcer la sécurité de ses équipements connectés par une détection automatique des comportements malveillants, avec une supervision humaine. Les contraintes sont fortes : peu de ressources sur les passerelles, un coût élevé des fausses alertes et l'obligation d'expliquer une alerte avant d'agir. La question est la suivante : **comment concevoir un IDS supervisé performant, interprétable et compatible avec les contraintes IoT ?**
 
+La suite du document est organisée comme suit. La section 2 situe le travail dans la littérature ; la section 3 décrit les données ; la section 4 présente la méthode ; la section 5 rapporte les résultats, que la section 6 discute avec leurs limites. La section 7 traduit ces résultats en enjeux et en recommandations, et la section 8 conclut. Les annexes réunissent les éléments de reproductibilité et la correspondance avec le sujet.
+
 # 2. État de l'art
 
 **Tableau 1. Sources mobilisées**
 
 | Source | Apport | Usage ici |
 |---|---|---|
-| Buczak et Guven (2016) | Panorama des méthodes d'apprentissage et de fouille pour la détection d'intrusion ; les arbres et les forêts sont parmi les plus utilisés | Choix des familles de modèles |
-| Sommer et Paxson (2010) | Les fausses alertes coûtent cher, les alertes doivent pouvoir s'expliquer, et l'évaluation est difficile | Primauté du FPR, ablation, supervision humaine |
-| Breiman (2001) | Forêts aléatoires : agrégation d'arbres décorrélés, robustes, peu sensibles à l'échelle | Modèle candidat |
-| Cortes et Vapnik (1995) | SVM : marge maximale, noyaux ; sensible à l'échelle des variables | Modèle candidat |
-| Scarfone et Mell (2007), NIST SP 800-94 | Architecture d'un système de détection et de prévention : capteurs, console, réponse, combinaison signatures et anomalies | Architecture de déploiement |
-| Koroniotis et al. (2019) ; Moustafa (2021) ; Neto et al. (2023) | Jeux IoT publics : Bot-IoT, TON_IoT, CICIoT2023 | Choix du jeu |
-| Garcia, Parmisano et Erquiaga (2020) | IoT-23 : PCAP réels et journaux Zeek étiquetés par connexion | Jeu retenu |
+| Buczak et Guven [\[1\]](#ref-1) | Panorama des méthodes d'apprentissage et de fouille pour la détection d'intrusion ; les arbres et les forêts sont parmi les plus utilisés | Choix des familles de modèles |
+| Sommer et Paxson [\[2\]](#ref-2) | Les fausses alertes coûtent cher, les alertes doivent pouvoir s'expliquer, et l'évaluation est difficile | Primauté du FPR, ablation, supervision humaine |
+| Breiman [\[3\]](#ref-3) | Forêts aléatoires : agrégation d'arbres décorrélés, robustes, peu sensibles à l'échelle | Modèle candidat |
+| Cortes et Vapnik [\[4\]](#ref-4) | SVM : marge maximale, noyaux ; sensible à l'échelle des variables | Modèle candidat |
+| Scarfone et Mell [\[5\]](#ref-5), NIST SP 800-94 | Architecture d'un système de détection et de prévention : capteurs, console, réponse, combinaison signatures et anomalies | Architecture de déploiement |
+| Koroniotis et al. [\[6\]](#ref-6) ; Moustafa [\[7\]](#ref-7) ; Neto et al. [\[8\]](#ref-8) | Jeux IoT publics : Bot-IoT, TON_IoT, CICIoT2023 | Choix du jeu |
+| Garcia, Parmisano et Erquiaga [\[9\]](#ref-9) | IoT-23 : PCAP réels et journaux Zeek étiquetés par connexion | Jeu retenu |
 
 **Choix du jeu.** CICIoT2023, TON_IoT et Bot-IoT offrent davantage d'attaques et de volume, mais leurs caractéristiques sont précalculées par les auteurs, et une partie de leur trafic est générée. IoT-23 a été retenu pour trois raisons : il fournit à la fois les PCAP et les journaux Zeek, ce qui assure la continuité avec TR1 ; ses étiquettes sont attachées à chaque connexion ; et ses captures correspondent à des appareils et des logiciels malveillants réels, ce qui permet de tester la généralisation (TR3).
 
 # 3. Données
 
-**Jeu.** IoT-23 (Garcia, Parmisano et Erquiaga, 2020), Stratosphere Laboratory, CTU Prague, licence CC BY 4.0 ; journaux Zeek `conn.log.labeled` de sept captures de développement (1-1, 8-1, 20-1, 21-1, 42-1 et deux captures saines) et d'une capture de famille inconnue (3-1, Muhstik). Les partitions sont communes à TR2 et TR3 et figées dans `data/partitions.csv`. Le test final de TR4 est formé des 15 % chronologiquement les plus tardifs de chaque capture de développement ; il n'a servi à rien d'autre.
+**Jeu.** IoT-23 [\[9\]](#ref-9), Stratosphere Laboratory, CTU Prague, licence CC BY 4.0 ; journaux Zeek `conn.log.labeled` de sept captures de développement (1-1, 8-1, 20-1, 21-1, 42-1 et deux captures saines) et d'une capture de famille inconnue (3-1, Muhstik). Les partitions sont communes à TR2 et TR3 et figées dans `data/partitions.csv`. Le test final de TR4 est formé des 15 % chronologiquement les plus tardifs de chaque capture de développement ; il n'a servi à rien d'autre.
 
 **Tableau 2. Effectifs**
 
@@ -273,20 +275,29 @@ Un IDS supervisé performant et léger est réalisable : la forêt retenue déte
 
 # Références
 
-- Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
-- Buczak, A. L., & Guven, E. (2016). A survey of data mining and machine learning methods for cyber security intrusion detection. *IEEE Communications Surveys & Tutorials*, 18(2), 1153–1176. https://doi.org/10.1109/COMST.2015.2494502
-- Cortes, C., & Vapnik, V. (1995). Support-vector networks. *Machine Learning*, 20(3), 273–297. https://doi.org/10.1007/BF00994018
-- Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
-- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR4_ids
-- Koroniotis, N., Moustafa, N., Sitnikova, E., & Turnbull, B. (2019). Towards the development of realistic botnet dataset in the Internet of Things for network forensic analytics: Bot-IoT dataset. *Future Generation Computer Systems*, 100, 779–796. https://doi.org/10.1016/j.future.2019.05.041
-- Moustafa, N. (2021). A new distributed architecture for evaluating AI-based security systems at the edge: Network TON_IoT datasets. *Sustainable Cities and Society*, 72, 102994. https://doi.org/10.1016/j.scs.2021.102994
-- Neto, E. C. P., Dadkhah, S., Ferreira, R., Zohourian, A., Lu, R., & Ghorbani, A. A. (2023). CICIoT2023: A real-time dataset and benchmark for large-scale attacks in IoT environment. *Sensors*, 23(13), 5941. https://doi.org/10.3390/s23135941
-- Scarfone, K., & Mell, P. (2007). *Guide to intrusion detection and prevention systems (IDPS)* (NIST Special Publication 800-94). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-94
-- Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
+[\[1\]]{#ref-1} Buczak, A. L., & Guven, E. (2016). A survey of data mining and machine learning methods for cyber security intrusion detection. *IEEE Communications Surveys & Tutorials*, 18(2), 1153–1176. https://doi.org/10.1109/COMST.2015.2494502
+
+[\[2\]]{#ref-2} Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
+
+[\[3\]]{#ref-3} Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
+
+[\[4\]]{#ref-4} Cortes, C., & Vapnik, V. (1995). Support-vector networks. *Machine Learning*, 20(3), 273–297. https://doi.org/10.1007/BF00994018
+
+[\[5\]]{#ref-5} Scarfone, K., & Mell, P. (2007). *Guide to intrusion detection and prevention systems (IDPS)* (NIST Special Publication 800-94). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-94
+
+[\[6\]]{#ref-6} Koroniotis, N., Moustafa, N., Sitnikova, E., & Turnbull, B. (2019). Towards the development of realistic botnet dataset in the Internet of Things for network forensic analytics: Bot-IoT dataset. *Future Generation Computer Systems*, 100, 779–796. https://doi.org/10.1016/j.future.2019.05.041
+
+[\[7\]]{#ref-7} Moustafa, N. (2021). A new distributed architecture for evaluating AI-based security systems at the edge: Network TON_IoT datasets. *Sustainable Cities and Society*, 72, 102994. https://doi.org/10.1016/j.scs.2021.102994
+
+[\[8\]]{#ref-8} Neto, E. C. P., Dadkhah, S., Ferreira, R., Zohourian, A., Lu, R., & Ghorbani, A. A. (2023). CICIoT2023: A real-time dataset and benchmark for large-scale attacks in IoT environment. *Sensors*, 23(13), 5941. https://doi.org/10.3390/s23135941
+
+[\[9\]]{#ref-9} Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
+
+[\[10\]]{#ref-10} Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR4_ids
 
 # Annexe A. Reproductibilité et outils
 
-**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR4_ids>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR4_ids> [\[10\]](#ref-10). Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 PYTHONPATH=. python TR4_ids/01_compare.py       # validation uniquement

@@ -61,23 +61,25 @@ We built a spam filter on the SMS Spam Collection corpus, counting a blocked leg
 
 Bloquer un message légitime coûte souvent plus cher que laisser passer un pourriel. Un agent qui ne reçoit pas une convocation ou une confirmation de paiement subit un préjudice réel ; un pourriel non filtré se supprime en un geste. La question est donc : **comment classer les messages en limitant les faux positifs, tout en tenant compte des campagnes nouvelles ?** Nous traduisons cette asymétrie par un coût : un faux positif vaut 10, un faux négatif vaut 1. Le seuil de décision est choisi pour minimiser ce coût.
 
+La suite du document est organisée comme suit. La section 2 situe le travail dans la littérature ; la section 3 décrit les données ; la section 4 présente la méthode ; la section 5 rapporte les résultats, que la section 6 discute avec leurs limites. La section 7 traduit ces résultats en enjeux et en recommandations, et la section 8 conclut. Les annexes réunissent les éléments de reproductibilité et la correspondance avec le sujet.
+
 # 2. État de l'art
 
 **Tableau 1. Sources mobilisées**
 
 | Source | Apport | Usage ici |
 |---|---|---|
-| Sahami et al. (1998) | Premier filtre bayésien du courrier ; le coût d'un faux positif y est explicitement plus élevé | Naive Bayes ; seuil asymétrique |
-| Metsis, Androutsopoulos et Paliouras (2006) | Les variantes de Naive Bayes ne se valent pas ; la représentation compte autant que le modèle | Comparaison BoW et TF-IDF |
-| Almeida, Gómez Hidalgo et Yamakami (2011) ; Almeida, Gómez Hidalgo et Silva (2013) | Création du corpus ; le SVM linéaire y est la meilleure référence, avec peu de messages légitimes bloqués | Corpus et modèle candidat |
-| Kaufman et al. (2012) | Fuites entre apprentissage et évaluation | Partition par gabarit de campagne |
-| RFC 7208, 6376 et 9989 | SPF, DKIM et DMARC : authentification du domaine expéditeur | Dispositif de filtrage |
+| Sahami et al. [\[1\]](#ref-1) | Premier filtre bayésien du courrier ; le coût d'un faux positif y est explicitement plus élevé | Naive Bayes ; seuil asymétrique |
+| Metsis, Androutsopoulos et Paliouras [\[2\]](#ref-2) | Les variantes de Naive Bayes ne se valent pas ; la représentation compte autant que le modèle | Comparaison BoW et TF-IDF |
+| Almeida, Gómez Hidalgo et Yamakami [\[3\]](#ref-3) ; Almeida, Gómez Hidalgo et Silva [\[4\]](#ref-4) | Création du corpus ; le SVM linéaire y est la meilleure référence, avec peu de messages légitimes bloqués | Corpus et modèle candidat |
+| Kaufman et al. [\[5\]](#ref-5) | Fuites entre apprentissage et évaluation | Partition par gabarit de campagne |
+| RFC 7208 [\[6\]](#ref-6), RFC 6376 [\[7\]](#ref-7) et RFC 9989 [\[8\]](#ref-8) | SPF, DKIM et DMARC : authentification du domaine expéditeur | Dispositif de filtrage |
 
 Les scores d'Almeida et al. ne sont pas directement comparables aux nôtres : leur découpage est aléatoire, alors que le nôtre sépare les campagnes, et leur seuil est symétrique.
 
 # 3. Données
 
-**Corpus.** SMS Spam Collection (Almeida, Gómez Hidalgo et Yamakami, 2011), dépôt UCI, licence CC BY 4.0, doi:10.24432/C5CC84. SMS en anglais, rassemblés depuis plusieurs sources : un forum britannique de signalement de pourriels pour les spams, un corpus universitaire singapourien et une thèse pour les messages légitimes.
+**Corpus.** SMS Spam Collection [\[3\]](#ref-3), dépôt UCI [\[9\]](#ref-9), licence CC BY 4.0, doi:10.24432/C5CC84. SMS en anglais, rassemblés depuis plusieurs sources : un forum britannique de signalement de pourriels pour les spams, un corpus universitaire singapourien et une thèse pour les messages légitimes.
 
 **Tableau 2. Corpus**
 
@@ -218,9 +220,9 @@ Classés par score, ils forment trois groupes :
 
 **Figure 3. Dispositif proposé.** Le courriel entrant passe d'abord les contrôles SPF, DKIM et DMARC, puis la réputation de l'expéditeur, l'antivirus et l'analyse des liens, et enfin le classifieur. Selon le score, il va dans la boîte de réception ou en quarantaine. Les signalements des utilisateurs et la revue de la quarantaine alimentent le réentraînement.
 
-- **SPF** (RFC 7208) : le domaine publie la liste des serveurs autorisés à envoyer en son nom ; le destinataire vérifie que le serveur émetteur en fait partie.
-- **DKIM** (RFC 6376) : le serveur émetteur signe le message ; la clé publique du domaine permet de vérifier que le message n'a pas été modifié et qu'il vient bien de ce domaine.
-- **DMARC** (RFC 9989, qui remplace la RFC 7489) : il exige que SPF ou DKIM réussisse pour le domaine affiché dans le champ « De », celui que voit l'utilisateur. Le domaine y publie aussi la conduite à tenir en cas d'échec (rien, quarantaine, rejet) et reçoit des rapports.
+- **SPF** (RFC 7208 [\[6\]](#ref-6)) : le domaine publie la liste des serveurs autorisés à envoyer en son nom ; le destinataire vérifie que le serveur émetteur en fait partie.
+- **DKIM** (RFC 6376 [\[7\]](#ref-7)) : le serveur émetteur signe le message ; la clé publique du domaine permet de vérifier que le message n'a pas été modifié et qu'il vient bien de ce domaine.
+- **DMARC** (RFC 9989 [\[8\]](#ref-8), qui remplace la RFC 7489) : il exige que SPF ou DKIM réussisse pour le domaine affiché dans le champ « De », celui que voit l'utilisateur. Le domaine y publie aussi la conduite à tenir en cas d'échec (rien, quarantaine, rejet) et reçoit des rapports.
 - **Réputation** : listes de blocage d'adresses et de domaines, ancienneté du domaine, historique des signalements.
 - **Antivirus et analyse des liens** : pièces jointes, adresses de destination réelles, domaines ressemblants.
 - **Quarantaine plutôt que suppression** : un faux positif doit rester récupérable. C'est la traduction pratique de notre coût de 10.
@@ -266,20 +268,29 @@ Un filtre lexical simple, avec un seuil choisi selon le coût des erreurs, bloqu
 
 # Références
 
-- Almeida, T. A., & Gómez Hidalgo, J. M. (2011). *SMS Spam Collection* [jeu de données]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CC84
-- Almeida, T. A., Gómez Hidalgo, J. M., & Silva, T. P. (2013). Towards SMS spam filtering: Results under a new dataset. *International Journal of Information Security Science*, 2(1), 1–18. https://dergipark.org.tr/en/pub/ijiss/article/167834
-- Almeida, T. A., Gómez Hidalgo, J. M., & Yamakami, A. (2011). Contributions to the study of SMS spam filtering: New collection and results. *Proceedings of the 11th ACM Symposium on Document Engineering*, 259–262. https://doi.org/10.1145/2034691.2034742
-- Crocker, D., Hansen, T., & Kucherawy, M. (Éds.). (2011). *DomainKeys Identified Mail (DKIM) signatures* (RFC 6376). RFC Editor. https://www.rfc-editor.org/rfc/rfc6376
-- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR5_spam
-- Herr, T., & Levine, J. (Éds.). (2026). *Domain-based Message Authentication, Reporting, and Conformance (DMARC)* (RFC 9989). RFC Editor. https://www.rfc-editor.org/rfc/rfc9989
-- Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
-- Kitterman, S. (2014). *Sender Policy Framework (SPF) for authorizing use of domains in email, version 1* (RFC 7208). RFC Editor. https://www.rfc-editor.org/rfc/rfc7208
-- Metsis, V., Androutsopoulos, I., & Paliouras, G. (2006). Spam filtering with Naive Bayes: Which Naive Bayes? *Third Conference on Email and Anti-Spam (CEAS)*. https://core.ac.uk/works/16760537
-- Sahami, M., Dumais, S., Heckerman, D., & Horvitz, E. (1998). A Bayesian approach to filtering junk e-mail. *AAAI Workshop on Learning for Text Categorization*, Technical Report WS-98-05, 55–62. https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-009.pdf
+[\[1\]]{#ref-1} Sahami, M., Dumais, S., Heckerman, D., & Horvitz, E. (1998). A Bayesian approach to filtering junk e-mail. *AAAI Workshop on Learning for Text Categorization*, Technical Report WS-98-05, 55–62. https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-009.pdf
+
+[\[2\]]{#ref-2} Metsis, V., Androutsopoulos, I., & Paliouras, G. (2006). Spam filtering with Naive Bayes: Which Naive Bayes? *Third Conference on Email and Anti-Spam (CEAS)*. https://core.ac.uk/works/16760537
+
+[\[3\]]{#ref-3} Almeida, T. A., Gómez Hidalgo, J. M., & Yamakami, A. (2011). Contributions to the study of SMS spam filtering: New collection and results. *Proceedings of the 11th ACM Symposium on Document Engineering*, 259–262. https://doi.org/10.1145/2034691.2034742
+
+[\[4\]]{#ref-4} Almeida, T. A., Gómez Hidalgo, J. M., & Silva, T. P. (2013). Towards SMS spam filtering: Results under a new dataset. *International Journal of Information Security Science*, 2(1), 1–18. https://dergipark.org.tr/en/pub/ijiss/article/167834
+
+[\[5\]]{#ref-5} Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
+
+[\[6\]]{#ref-6} Kitterman, S. (2014). *Sender Policy Framework (SPF) for authorizing use of domains in email, version 1* (RFC 7208). RFC Editor. https://www.rfc-editor.org/rfc/rfc7208
+
+[\[7\]]{#ref-7} Crocker, D., Hansen, T., & Kucherawy, M. (Éds.). (2011). *DomainKeys Identified Mail (DKIM) signatures* (RFC 6376). RFC Editor. https://www.rfc-editor.org/rfc/rfc6376
+
+[\[8\]]{#ref-8} Herr, T., & Levine, J. (Éds.). (2026). *Domain-based Message Authentication, Reporting, and Conformance (DMARC)* (RFC 9989). RFC Editor. https://www.rfc-editor.org/rfc/rfc9989
+
+[\[9\]]{#ref-9} Almeida, T. A., & Gómez Hidalgo, J. M. (2011). *SMS Spam Collection* [jeu de données]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CC84
+
+[\[10\]]{#ref-10} Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR5_spam
 
 # Annexe A. Reproductibilité et outils
 
-**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR5_spam>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR5_spam> [\[10\]](#ref-10). Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 PYTHONPATH=. python TR5_spam/01_corpus.py        # corpus, gabarits, partitions figées

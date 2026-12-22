@@ -106,6 +106,10 @@ def reference_docx(path):
         pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY if al == "J" else WD_ALIGN_PARAGRAPH.LEFT
         if name in ("normal", "body text", "first paragraph", "compact", "block text"):
             pf.line_spacing = 1.15; pf.widow_control = True
+        if name == "body text":
+            pf.first_line_indent = Cm(0.75)
+        if name == "heading 3":
+            s.font.italic = True
         if name.startswith("heading") or name == "toc heading":
             pf.keep_with_next = True; pf.line_spacing = 1.0
             para_border(s.element.get_or_add_pPr(), ())
@@ -216,6 +220,7 @@ def style_table(t, key_figures=False):
             for p in c.paragraphs:
                 p.paragraph_format.space_after = Pt(1); p.paragraph_format.space_before = Pt(1)
                 p.paragraph_format.line_spacing = 1.0
+                p.paragraph_format.first_line_indent = Cm(0)
                 if p.alignment == WD_ALIGN_PARAGRAPH.JUSTIFY or p.alignment is None:
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 for r in p.runs:
@@ -254,6 +259,15 @@ def field_run(p, instr, size=9, color=MUTED):
         set_font(r, size, color=color)
 
 
+def legende(p, etiquette, reste, centre=True):
+    for r in list(p.runs):
+        r._r.getparent().remove(r._r)
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER if centre else WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.first_line_indent = Cm(0)
+    r = p.add_run(etiquette + " "); set_font(r, 11, True, color=INK)
+    r = p.add_run(reste); set_font(r, 11, False, color=INK)
+
+
 def lien_hypertexte(p, url, texte, size=11):
     rid = p.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
     h = el("w:hyperlink"); h.set(qn("r:id"), rid)
@@ -267,61 +281,54 @@ def build(docx_path, meta):
     d = Document(docx_path)
     body = d.element.body
     first = body[0]
-    # Couverture : logos, institution, titre, auteur, encadrant
+    # Couverture au format des rapports UVCI : bloc ministère et université à gauche,
+    # bloc République à droite, intitulé violet, thème vert, titre encadré, auteur, promotion.
     cover = []
-    t = d.add_table(rows=1, cols=3)
+    t = d.add_table(rows=1, cols=2)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     tblpr = t._tbl.tblPr
     b = el("w:tblBorders")
     for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
         b.append(el(f"w:{side}", w_val="nil"))
-    tblpr.append(b)
-    tblpr.append(el("w:tblLayout", w_type="fixed"))
-    for j, (w, contenu) in enumerate(((4.6, "uvci_rogne.png"), (6.2, None), (5.2, "mesrs_rogne.png"))):
-        c = t.rows[0].cells[j]; c.width = Cm(w)
-        c.vertical_alignment = 1
-        p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        if contenu:
-            p.add_run().add_picture(str(LOGOS / contenu), width=Cm(w - 0.7))
-        else:
-            p.add_run().add_picture(str(LOGOS / "armoiries.png"), height=Cm(2.3))
-            p.runs[-1].add_break()
-            for k, (txt, sz, bold, col) in enumerate((("RÉPUBLIQUE DE\u00a0CÔTE\u00a0D'IVOIRE", 11, True, INK), ("Union · Discipline · Travail", 10, False, MUTED))):
-                r = p.add_run(txt); set_font(r, sz, bold, italic=not bold, color=col)
-                if k == 0: r.add_break()
+    tblpr.append(b); tblpr.append(el("w:tblLayout", w_type="fixed"))
     for j, gc in enumerate(t._tbl.tblGrid.findall(qn("w:gridCol"))):
-        gc.set(qn("w:w"), str(int((4.6, 6.2, 5.2)[j] * 567)))
+        gc.set(qn("w:w"), str(int(8.0 * 567)))
+    g, dr = t.rows[0].cells
+    g.width = dr.width = Cm(8.0)
+    p = g.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(2)
+    r = p.add_run("Ministère de l'Enseignement supérieur"); set_font(r, 10.5, color=INK); r.add_break()
+    r = p.add_run("et de la Recherche scientifique"); set_font(r, 10.5, color=INK)
+    para_border(p._p.get_or_add_pPr(), ("bottom",), color="000000", sz=6, space=3)
+    p = g.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before = Pt(3); p.paragraph_format.space_after = Pt(4)
+    for morceau, gras in (("U", True), ("niversité ", False), ("V", True), ("irtuelle de ", False), ("C", True), ("ôte d'", False), ("I", True), ("voire", False)):
+        r = p.add_run(morceau); set_font(r, 10.5, bold=gras, color=INK)
+    p = g.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(str(LOGOS / "uvci_rogne.png"), width=Cm(3.6))
+    p = dr.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(4)
+    r = p.add_run("RÉPUBLIQUE DE CÔTE D'IVOIRE"); set_font(r, 11, True, color=INK)
+    p = dr.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(4)
+    p.add_run().add_picture(str(LOGOS / "armoiries.png"), height=Cm(2.4))
+    p = dr.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = p.add_run("Union - Discipline - Travail"); set_font(r, 10.5, True, color=INK)
     cover.append(t)
-    regle = new_par(d, "", before=10, after=10)
-    para_border(regle._p.get_or_add_pPr(), ("bottom",), color="14A350", sz=12, space=1)
-    cover.append(regle)
-    cover.append(new_par(d, meta["etablissement"], 14, True, color=VIOLET, align="C", after=2))
-    cover.append(new_par(d, meta["formation"], 12, color=VERT, align="C", after=0, bold=True))
-    cover.append(new_par(d, "", before=70))
-    cover.append(new_par(d, meta["serie"], 13, True, color=VERT, align="C", after=10, caps=True))
+    cover.append(new_par(d, "", before=40))
+    cover.append(new_par(d, meta["serie"], 16, True, color=VIOLET, align="C", after=24, caps=True))
+    cover.append(new_par(d, "THÈME", 16, True, color=VERT, align="L", after=10))
     cadre = new_par(d, meta["title"], 24, True, color=VIOLET, align="C", after=0, caps=True)
-    para_border(cadre._p.get_or_add_pPr(), ("top", "bottom"), color="932493", sz=18, space=10)
+    para_border(cadre._p.get_or_add_pPr(), ("top", "left", "bottom", "right"), color="932493", sz=18, space=12)
+    cadre.paragraph_format.left_indent = Cm(0.4); cadre.paragraph_format.right_indent = Cm(0.4)
     cover.append(cadre)
-    cover.append(new_par(d, meta["subtitle"], 14, italic=True, color=VERT, align="C", before=16, after=0))
-    cover.append(new_par(d, "", before=80))
-    info = d.add_table(rows=1, cols=2)
-    info.alignment = WD_TABLE_ALIGNMENT.CENTER
-    b = el("w:tblBorders")
-    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
-        b.append(el(f"w:{side}", w_val="nil"))
-    info._tbl.tblPr.append(b)
-    for j, (titre, lignes) in enumerate((("Présenté par", [meta["author"], "Étudiant en Master II"]),
-                                         ("Sous la direction de", [meta["encadrant"], "Enseignant"]))):
-        c = info.rows[0].cells[j]; c.width = Cm(8)
-        p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.RIGHT
-        r = p.add_run(titre); set_font(r, 11, italic=True, color=VERT); r.add_break()
-        r = p.add_run(lignes[0]); set_font(r, 13, True, color=VIOLET); r.add_break()
-        r = p.add_run(lignes[1]); set_font(r, 10.5, color=MUTED)
-    cover.append(info)
-    cover.append(new_par(d, "", before=60))
-    pied = new_par(d, "Année académique 2026-2027", 11, color=MUTED, align="C", after=2)
-    para_border(pied._p.get_or_add_pPr(), ("top",), color="14A350", sz=12, space=6)
-    cover.append(pied)
+    cover.append(new_par(d, meta["subtitle"], 13, italic=True, color=VERT, align="C", before=14, after=0))
+    cover.append(new_par(d, "", before=40))
+    for k, v in (("Réalisé par", meta["author"]), ("Spécialité", meta["formation"].replace("Master II ", "")),
+                 ("Enseignant", meta["encadrant"])):
+        p = new_par(d, "", after=10)
+        p.paragraph_format.left_indent = Cm(1.2)
+        r = p.add_run(f"{k} : "); set_font(r, 14, True, color=INK)
+        r = p.add_run(v); set_font(r, 14, True, color=INK)
+        cover.append(p)
+    cover.append(new_par(d, "", before=70))
+    cover.append(new_par(d, "MASTER II UVCI 2026-2027", 14, True, color=INK, align="C", after=6))
     pd = new_par(d, "", 10, align="C")
     r = pd.add_run("Dépôt du code : "); set_font(r, 10, color=MUTED)
     lien_hypertexte(pd, meta["depot"], meta["depot"].replace("https://", ""), 10)
@@ -348,27 +355,42 @@ def build(docx_path, meta):
         r = fp.add_run(" sur "); set_font(r, 9, color=MUTED)
         field_run(fp, "NUMPAGES")
     # Tableaux
-    for t in d.tables[2:]:
+    for t in d.tables[1:]:
         key = t.rows[0].cells[0].text.strip() == "Indicateur"
         style_table(t, key_figures=key)
     # Paragraphes particuliers
+    biblio = False
     for p in d.paragraphs:
         txt = p.text.strip()
         has_img = bool(p._p.findall(".//" + qn("w:drawing")))
         if p.style.name.lower() == "source code":
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        if re.match(r"^(Tableau \d+\.|Chiffres clés$|Sigles et abréviations$)", txt):
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        m = re.match(r"^(Tableau \d+\.)\s*(.*)$", txt)
+        if m:
+            legende(p, m.group(1), m.group(2), centre=True)
             p.paragraph_format.keep_with_next = True; p.paragraph_format.space_before = Pt(10); p.paragraph_format.space_after = Pt(4)
-            for r in p.runs: set_font(r, 11, True, color=NAVY)
+        elif re.match(r"^(Chiffres clés|Sigles et abréviations)$", txt):
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.keep_with_next = True; p.paragraph_format.space_before = Pt(10); p.paragraph_format.space_after = Pt(4)
+            for r in p.runs: set_font(r, 11, True, color=INK)
         elif re.match(r"^Figure \d+\.", txt):
-            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-            for r in p.runs: set_font(r, 10.5, color=INK if not r.bold else NAVY)
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER if len(txt) < 110 else WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.paragraph_format.first_line_indent = Cm(0)
+            for r in p.runs: set_font(r, 10.5, color=INK)
             p.paragraph_format.space_after = Pt(10)
+        elif biblio and re.match(r"^\[\d+\] ", txt):
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            pf = p.paragraph_format; pf.left_indent = Cm(0.9); pf.first_line_indent = Cm(-0.9)
+            pf.space_after = Pt(4); pf.line_spacing = 1.0
+            for r in p.runs: set_font(r, 11)
+        if p.style.name.lower() == "heading 1":
+            biblio = txt == "Références"
+        if p.style.name.lower() == "encadré" or p._p.getparent().tag == qn("w:tc"):
+            p.paragraph_format.first_line_indent = Cm(0)
         elif re.match(r"^\*?Sources? ?:|^Toutes les valeurs|^La colonne « Fondement »", txt) or (p.runs and all(r.italic for r in p.runs if r.text.strip()) and txt.startswith(("Source", "Toutes", "La colonne"))):
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             for r in p.runs: set_font(r, 9.5, color=MUTED)
-            p.paragraph_format.space_after = Pt(10)
+            p.paragraph_format.space_after = Pt(10); p.paragraph_format.first_line_indent = Cm(0)
         if has_img:
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.keep_with_next = True
             p.paragraph_format.space_before = Pt(8)

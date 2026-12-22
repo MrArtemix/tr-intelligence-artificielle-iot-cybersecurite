@@ -63,24 +63,26 @@ Une passerelle IoT dispose de peu de mémoire et de calcul. Un modèle de détec
 
 Les objectifs sont de mesurer la qualité du jeu avant et après nettoyage, de comparer les mises à l'échelle, les méthodes de sélection et l'ACP sur une validation indépendante, puis de tester une seule fois la variante choisie selon une règle fixée à l'avance.
 
+La suite du document est organisée comme suit. La section 2 situe le travail dans la littérature ; la section 3 décrit les données ; la section 4 présente la méthode ; la section 5 rapporte les résultats, que la section 6 discute avec leurs limites. La section 7 traduit ces résultats en enjeux et en recommandations, et la section 8 conclut. Les annexes réunissent les éléments de reproductibilité et la correspondance avec le sujet.
+
 # 2. État de l'art
 
 **Tableau 1. Sources mobilisées**
 
 | Source | Apport | Usage ici |
 |---|---|---|
-| Guyon et Elisseeff (2003) | Typologie des méthodes de sélection : Filter (score indépendant du modèle), Wrapper (recherche guidée par un modèle), Embedded (sélection intégrée à l'apprentissage) | Choix d'une méthode de chaque famille |
-| Guyon et al. (2002) | Élimination récursive de variables (RFE) par un modèle linéaire | Méthode Wrapper |
-| Jolliffe et Cadima (2016) | L'ACP maximise la variance conservée, sans garantie de conserver ce qui distingue les classes ; elle est sensible à l'échelle | Lecture de l'échec de l'ACP |
-| Kaufman et al. (2012) | Définition et détection de la fuite d'information | Prétraitement appris dans le pipeline, identifiants exclus |
-| Arp et al. (2022) | Pièges de l'apprentissage en sécurité, dont les corrélations parasites liées à l'artefact de capture | Lecture critique des scores proches de 1 |
-| Garcia, Parmisano et Erquiaga (2020) | Jeu IoT-23 : captures réelles, journaux Zeek étiquetés par flux | Données |
+| Guyon et Elisseeff [\[1\]](#ref-1) | Typologie des méthodes de sélection : Filter (score indépendant du modèle), Wrapper (recherche guidée par un modèle), Embedded (sélection intégrée à l'apprentissage) | Choix d'une méthode de chaque famille |
+| Guyon et al. [\[2\]](#ref-2) | Élimination récursive de variables (RFE) par un modèle linéaire | Méthode Wrapper |
+| Jolliffe et Cadima [\[3\]](#ref-3) | L'ACP maximise la variance conservée, sans garantie de conserver ce qui distingue les classes ; elle est sensible à l'échelle | Lecture de l'échec de l'ACP |
+| Kaufman et al. [\[4\]](#ref-4) | Définition et détection de la fuite d'information | Prétraitement appris dans le pipeline, identifiants exclus |
+| Arp et al. [\[5\]](#ref-5) | Pièges de l'apprentissage en sécurité, dont les corrélations parasites liées à l'artefact de capture | Lecture critique des scores proches de 1 |
+| Garcia, Parmisano et Erquiaga [\[6\]](#ref-6) | Jeu IoT-23 : captures réelles, journaux Zeek étiquetés par flux | Données |
 
 La sélection de variables conserve des grandeurs interprétables : un analyste comprend « port de destination » ou « nombre d'octets émis ». Une composante principale mélange toutes les variables, ce qui la rend opaque. Il faut donc s'attendre à un arbitrage entre compacité et lisibilité, que nous mesurons.
 
 # 3. Données
 
-**Jeu.** IoT-23 (Garcia, Parmisano et Erquiaga, 2020), Stratosphere Laboratory, CTU Prague, licence CC BY 4.0. Les variables proviennent des journaux Zeek `conn.log.labeled`, une chaîne d'extraction distincte de celle de TR1. Chaque ligne est une connexion décrite par sa durée, ses volumes, son protocole, son service et son historique d'états.
+**Jeu.** IoT-23 [\[6\]](#ref-6), Stratosphere Laboratory, CTU Prague, licence CC BY 4.0. Les variables proviennent des journaux Zeek `conn.log.labeled`, une chaîne d'extraction distincte de celle de TR1. Chaque ligne est une connexion décrite par sa durée, ses volumes, son protocole, son service et son historique d'états.
 
 **Captures.** Dix captures téléchargées le 22 décembre 2026 depuis le serveur du laboratoire (empreintes dans `data/raw/iot23/SHA256SUMS.txt`). Sept servent au développement : 1-1 (Hide and Seek), 8-1 (Hakai), 20-1 et 21-1 (Torii), 42-1 (Trojan) et deux captures saines (Philips HUE et Amazon Echo). Les trois autres sont réservées à TR3. Au plus 20 000 flux par capture et par classe sont tirés au hasard (graine 42), puis chaque capture est coupée dans l'ordre chronologique : 50 % train, 20 % validation, 15 % test TR2, 15 % test TR4.
 
@@ -231,7 +233,7 @@ Le test confirme la validation (F1 macro de 0,9995). Le modèle complet occupe 1
 
 **Interprétabilité.** Les variables sélectionnées se lisent directement : « une connexion TCP vers tel port, réduite à un SYN sans réponse, avec peu d'octets émis » décrit un balayage. Une composante principale, combinaison de 49 colonnes, ne se lit pas. Pour un IDS supervisé par un analyste, la sélection est préférable.
 
-**Des scores trop beaux.** Un F1 macro de 0,9995 doit éveiller la méfiance (Arp et al., 2022). Le port de destination arrive en tête des trois méthodes : dans ces captures, chaque logiciel malveillant vise quelques ports précis, et le modèle peut reconnaître la capture plutôt que le comportement. TR3 montre que cette performance ne tient pas sur une capture inédite, et l'ablation de TR4 confirme le poids du port. La validation et le test sont tirés des mêmes captures que le train, dans des tranches de temps plus tardives : ils mesurent la stabilité dans le temps, pas la généralisation à un nouvel appareil.
+**Des scores trop beaux.** Un F1 macro de 0,9995 doit éveiller la méfiance [\[5\]](#ref-5). Le port de destination arrive en tête des trois méthodes : dans ces captures, chaque logiciel malveillant vise quelques ports précis, et le modèle peut reconnaître la capture plutôt que le comportement. TR3 montre que cette performance ne tient pas sur une capture inédite, et l'ablation de TR4 confirme le poids du port. La validation et le test sont tirés des mêmes captures que le train, dans des tranches de temps plus tardives : ils mesurent la stabilité dans le temps, pas la généralisation à un nouvel appareil.
 
 **Limites.** Une seule validation, sans intervalle de confiance ; une capture qui fournit les deux tiers du train ; 10 variables imposées à toutes les méthodes, sans recherche du nombre optimal ; mesures de ressources faites sur une machine de bureau, pas sur une passerelle.
 
@@ -272,17 +274,23 @@ Réduire la complexité sans perdre la classe minoritaire est possible, à condi
 
 # Références
 
-- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
-- Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
-- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR2_qualite
-- Guyon, I., & Elisseeff, A. (2003). An introduction to variable and feature selection. *Journal of Machine Learning Research*, 3, 1157–1182. https://jmlr.org/papers/v3/guyon03a.html
-- Guyon, I., Weston, J., Barnhill, S., & Vapnik, V. (2002). Gene selection for cancer classification using support vector machines. *Machine Learning*, 46, 389–422. https://doi.org/10.1023/A:1012487302797
-- Jolliffe, I. T., & Cadima, J. (2016). Principal component analysis: A review and recent developments. *Philosophical Transactions of the Royal Society A*, 374(2065), 20150202. https://doi.org/10.1098/rsta.2015.0202
-- Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
+[\[1\]]{#ref-1} Guyon, I., & Elisseeff, A. (2003). An introduction to variable and feature selection. *Journal of Machine Learning Research*, 3, 1157–1182. https://jmlr.org/papers/v3/guyon03a.html
+
+[\[2\]]{#ref-2} Guyon, I., Weston, J., Barnhill, S., & Vapnik, V. (2002). Gene selection for cancer classification using support vector machines. *Machine Learning*, 46, 389–422. https://doi.org/10.1023/A:1012487302797
+
+[\[3\]]{#ref-3} Jolliffe, I. T., & Cadima, J. (2016). Principal component analysis: A review and recent developments. *Philosophical Transactions of the Royal Society A*, 374(2065), 20150202. https://doi.org/10.1098/rsta.2015.0202
+
+[\[4\]]{#ref-4} Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 15. https://doi.org/10.1145/2382577.2382579
+
+[\[5\]]{#ref-5} Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
+
+[\[6\]]{#ref-6} Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
+
+[\[7\]]{#ref-7} Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR2_qualite
 
 # Annexe A. Reproductibilité et outils
 
-**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR2_qualite>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR2_qualite> [\[7\]](#ref-7). Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 PYTHONPATH=. python TR3_robustesse/01_splits.py     # une seule fois, partitions communes à TR2, TR3, TR4

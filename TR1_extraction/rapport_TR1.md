@@ -63,24 +63,26 @@ Un système de détection d'intrusion ne travaille pas sur les paquets bruts : i
 
 L'organisation visée dispose de capteurs, de caméras et de passerelles IoT et souhaite préparer un futur IDS. La question posée est la suivante : **comment construire une représentation pertinente du trafic IoT à partir de paquets bruts ?** Les objectifs sont de documenter une capture de référence, d'extraire ses champs élémentaires, de construire au moins dix caractéristiques réparties en cinq familles, puis de mesurer l'effet de deux choix structurants : la méthode d'extraction et la largeur de la fenêtre temporelle.
 
+La suite du document est organisée comme suit. La section 2 situe le travail dans la littérature ; la section 3 décrit les données ; la section 4 présente la méthode ; la section 5 rapporte les résultats, que la section 6 discute avec leurs limites. La section 7 traduit ces résultats en enjeux et en recommandations, et la section 8 conclut. Les annexes réunissent les éléments de reproductibilité et la correspondance avec le sujet.
+
 # 2. État de l'art
 
 **Tableau 1. Sources mobilisées**
 
 | Source | Question et méthode | Apport pour ce travail | Limite |
 |---|---|---|---|
-| Velan et al. (2015) | Revue des méthodes de classification du trafic chiffré | Quand la charge utile est illisible, tailles, temps et métadonnées de protocole restent exploitables | Antérieure à la généralisation de QUIC et de TLS 1.3 |
-| Aouini et Pekar (2022) | Présentation de NFStream, extracteur de flux fondé sur nDPI | Extraction reproductible en Python, statistiques par direction, étiquetage applicatif | Article des auteurs de l'outil |
-| Garcia, Parmisano et Erquiaga (2020) | Constitution d'IoT-23 : 23 captures IoT réelles, étiquetées par flux | Capture de référence, provenance et licence documentées | Laboratoire, 2018–2019, peu de trafic sain |
-| Sommer et Paxson (2010) | Analyse des raisons pour lesquelles l'apprentissage peine en détection d'intrusion | Trafic très variable, coût des erreurs, nécessité d'expliquer ce que voit le modèle | Antérieur à l'IoT actuel |
-| Kolias et al. (2017) | Description du botnet Mirai et de ses attaques | Clé de lecture des inondations SYN, UDP et TCP observées ici | Article de synthèse, sans jeu de données |
-| Arp et al. (2022) | Revue de 30 articles et inventaire des pièges de l'apprentissage en sécurité | Vigilance sur l'échantillonnage et les artefacts de capture | Porte sur l'évaluation plus que sur l'extraction |
+| Velan et al. [\[1\]](#ref-1) | Revue des méthodes de classification du trafic chiffré | Quand la charge utile est illisible, tailles, temps et métadonnées de protocole restent exploitables | Antérieure à la généralisation de QUIC et de TLS 1.3 |
+| Aouini et Pekar [\[2\]](#ref-2) | Présentation de NFStream, extracteur de flux fondé sur nDPI | Extraction reproductible en Python, statistiques par direction, étiquetage applicatif | Article des auteurs de l'outil |
+| Garcia, Parmisano et Erquiaga [\[3\]](#ref-3) | Constitution d'IoT-23 : 23 captures IoT réelles, étiquetées par flux | Capture de référence, provenance et licence documentées | Laboratoire, 2018–2019, peu de trafic sain |
+| Sommer et Paxson [\[4\]](#ref-4) | Analyse des raisons pour lesquelles l'apprentissage peine en détection d'intrusion | Trafic très variable, coût des erreurs, nécessité d'expliquer ce que voit le modèle | Antérieur à l'IoT actuel |
+| Kolias et al. [\[5\]](#ref-5) | Description du botnet Mirai et de ses attaques | Clé de lecture des inondations SYN, UDP et TCP observées ici | Article de synthèse, sans jeu de données |
+| Arp et al. [\[6\]](#ref-6) | Revue de 30 articles et inventaire des pièges de l'apprentissage en sécurité | Vigilance sur l'échantillonnage et les artefacts de capture | Porte sur l'évaluation plus que sur l'extraction |
 
-Deux idées structurent la suite. D'une part, la représentation par flux s'impose parce qu'elle reste exploitable sans lire la charge utile (Velan et al., 2015). D'autre part, ses grandeurs dépendent de paramètres d'extraction rarement rapportés : un même trafic peut donner des jeux de flux très différents selon l'outil et ses réglages, ce que Sommer et Paxson (2010) rangent parmi les difficultés d'évaluation propres au domaine.
+Deux idées structurent la suite. D'une part, la représentation par flux s'impose parce qu'elle reste exploitable sans lire la charge utile [\[1\]](#ref-1). D'autre part, ses grandeurs dépendent de paramètres d'extraction rarement rapportés : un même trafic peut donner des jeux de flux très différents selon l'outil et ses réglages, ce que Sommer et Paxson [\[4\]](#ref-4) rangent parmi les difficultés d'évaluation propres au domaine.
 
 # 3. Données
 
-**Jeu.** IoT-23 (Garcia, Parmisano et Erquiaga, 2020), Stratosphere Laboratory, université technique de Prague (CTU), licence CC BY 4.0, doi:10.5281/zenodo.4743746. Il compte 20 captures d'appareils infectés et 3 captures d'appareils sains, réalisées en 2018 et 2019.
+**Jeu.** IoT-23 [\[3\]](#ref-3), Stratosphere Laboratory, université technique de Prague (CTU), licence CC BY 4.0, doi:10.5281/zenodo.4743746. Il compte 20 captures d'appareils infectés et 3 captures d'appareils sains, réalisées en 2018 et 2019.
 
 **Tableau 2. Fiche de la capture de référence**
 
@@ -258,7 +260,7 @@ Près d'un flux sur quatre est atypique en volume. La règle IQR suppose une dis
 
 **Coût.** Sur 157 206 trames, les deux méthodes restent sous la seconde et sous 35 Mo de mémoire supplémentaire. Ramené à une passerelle, c'est l'étape de capture et d'analyse protocolaire (Zeek, nDPI) qui coûtera, plus que le calcul des caractéristiques. Ces mesures n'ont été faites que sur une machine de bureau à 4 cœurs ; il faudrait les refaire sur le matériel cible.
 
-**Trafic chiffré.** Aucun paquet n'utilise le port 443 dans l'échantillon (`results/run.log`), et le seul trafic chiffré visible est la session SSH d'administration. Cela ne prouve pas l'absence de chiffrement ailleurs : c'est seulement un indice de port. Sur un parc moderne, TLS et QUIC masqueront la charge utile. Les caractéristiques retenues ici (tailles, temps, drapeaux, nombre de destinations) restent calculables, comme l'indiquent Velan et al. (2015) ; l'étiquette nDPI, elle, s'appauvrira.
+**Trafic chiffré.** Aucun paquet n'utilise le port 443 dans l'échantillon (`results/run.log`), et le seul trafic chiffré visible est la session SSH d'administration. Cela ne prouve pas l'absence de chiffrement ailleurs : c'est seulement un indice de port. Sur un parc moderne, TLS et QUIC masqueront la charge utile. Les caractéristiques retenues ici (tailles, temps, drapeaux, nombre de destinations) restent calculables, comme l'indiquent Velan et al. [\[1\]](#ref-1) ; l'étiquette nDPI, elle, s'appauvrira.
 
 **Caractéristiques supplémentaires proposées.**
 
@@ -307,17 +309,23 @@ Une représentation pertinente du trafic IoT ne se réduit pas au flux. Le flux 
 
 # Références
 
-- Aouini, Z., & Pekar, A. (2022). NFStream: A flexible network data analysis framework. *Computer Networks*, 204, 108719. https://doi.org/10.1016/j.comnet.2021.108719
-- Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
-- Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
-- Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR1_extraction
-- Kolias, C., Kambourakis, G., Stavrou, A., & Voas, J. (2017). DDoS in the IoT: Mirai and other botnets. *Computer*, 50(7), 80–84. https://doi.org/10.1109/MC.2017.201
-- Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
-- Velan, P., Čermák, M., Čeleda, P., & Drašar, M. (2015). A survey of methods for encrypted traffic classification and analysis. *International Journal of Network Management*, 25(5), 355–374. https://doi.org/10.1002/nem.1901
+[\[1\]]{#ref-1} Velan, P., Čermák, M., Čeleda, P., & Drašar, M. (2015). A survey of methods for encrypted traffic classification and analysis. *International Journal of Network Management*, 25(5), 355–374. https://doi.org/10.1002/nem.1901
+
+[\[2\]]{#ref-2} Aouini, Z., & Pekar, A. (2022). NFStream: A flexible network data analysis framework. *Computer Networks*, 204, 108719. https://doi.org/10.1016/j.comnet.2021.108719
+
+[\[3\]]{#ref-3} Garcia, S., Parmisano, A., & Erquiaga, M. J. (2020). *IoT-23: A labeled dataset with malicious and benign IoT network traffic* (version 1.0.0) [jeu de données]. Zenodo. https://doi.org/10.5281/zenodo.4743746
+
+[\[4\]]{#ref-4} Sommer, R., & Paxson, V. (2010). Outside the closed world: On using machine learning for network intrusion detection. *IEEE Symposium on Security and Privacy*, 305–316. https://doi.org/10.1109/SP.2010.25
+
+[\[5\]]{#ref-5} Kolias, C., Kambourakis, G., Stavrou, A., & Voas, J. (2017). DDoS in the IoT: Mirai and other botnets. *Computer*, 50(7), 80–84. https://doi.org/10.1109/MC.2017.201
+
+[\[6\]]{#ref-6} Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L., & Rieck, K. (2022). Dos and don'ts of machine learning in computer security. *31st USENIX Security Symposium*, 3971–3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
+
+[\[7\]]{#ref-7} Gnazou, G. B. (2026). *Travaux de recherche TR1 à TR5, Master II Cybersécurité et Internet des objets* [code source et résultats]. GitHub. https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR1_extraction
 
 # Annexe A. Reproductibilité et outils
 
-**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR1_extraction>. Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
+**Dépôt du code.** Le code, les résultats et les figures de ce travail sont publiés sur GitHub : <https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/tree/master/TR1_extraction> [\[7\]](#ref-7). Les données brutes n'y figurent pas ; le script `outils/telecharger_donnees.sh` les télécharge depuis leurs sources et vérifie leur empreinte.
 
 ```bash
 bash TR1_extraction/01_tshark.sh data/raw/2018-12-21-15-50-14-192.168.1.195.pcap
