@@ -1,5 +1,11 @@
 # Travaux de recherche en IA, IoT et cybersécurité
 
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![scikit-learn 1.10](https://img.shields.io/badge/scikit--learn-1.10-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![IoT security](https://img.shields.io/badge/IoT-Security-176B87?style=flat-square)](https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/topics/iot-security)
+[![Intrusion detection](https://img.shields.io/badge/Intrusion-Detection-5941A9?style=flat-square)](https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/topics/intrusion-detection)
+[![Spam detection](https://img.shields.io/badge/Spam-Detection-5B6F29?style=flat-square)](https://github.com/MrArtemix/tr-intelligence-artificielle-iot-cybersecurite/topics/spam-detection)
+
 Ce dépôt rassemble cinq études conduites dans le cadre du Master II Intelligence artificielle, IoT et cybersécurité à l’UVCI. Le travail couvre l’analyse du trafic réseau, la préparation des données, l’évaluation de la robustesse, la détection d’intrusions IoT et le filtrage de SMS indésirables.
 
 | | |
