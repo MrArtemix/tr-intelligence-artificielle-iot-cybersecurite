@@ -26,6 +26,40 @@ Ce dépôt rassemble cinq études conduites dans le cadre du Master II Intellige
 
 Chaque étude comprend ses scripts, résultats, figures, dictionnaire de données et rapport. Les versions Word et PDF sont disponibles dans [`livrables/`](livrables/).
 
+## Aperçu des résultats
+
+Les images ci-dessous proviennent des expériences et rapports du dépôt.
+
+### TR1 · Extraction du trafic
+
+![Chaîne d’extraction, du PCAP aux caractéristiques](TR1_extraction/figures/chaine_extraction.png)
+
+La chaîne compare l’extraction des flux par NFStream et par les champs de paquets, puis calcule les fenêtres temporelles.
+
+### TR2 · Qualité et caractéristiques
+
+![Corrélations de Spearman entre variables numériques](TR2_qualite/figures/correlation_spearman.png)
+
+La matrice met en évidence les variables numériques fortement corrélées dans les données d’apprentissage.
+
+### TR3 · Évaluation de la robustesse
+
+![Courbes précision-rappel selon l’environnement](TR3_robustesse/figures/pr.png)
+
+Les performances changent entre les environnements de développement, les captures inédites et les familles d’attaque inconnues.
+
+### TR4 · Détection d’intrusions
+
+![Matrice de confusion multiclasse du test](TR4_ids/figures/confusion_multiclasse.png)
+
+La matrice détaille les prédictions du modèle final par classe.
+
+### TR5 · Filtrage des SMS
+
+![Matrice de confusion du filtre SMS sur le test](TR5_spam/figures/confusion_test.png)
+
+Le test final compte deux faux positifs et quinze faux négatifs.
+
 ## Méthode
 
 Les expériences s’appuient sur deux corpus publics : IoT-23 pour l’analyse du trafic réseau et SMS Spam Collection pour la classification de messages. Les partitions d’apprentissage, de validation et de test sont fixées avant l’entraînement. Les décisions de modèle sont prises sur la validation; chaque jeu de test est réservé à l’évaluation finale prévue.

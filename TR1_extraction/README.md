@@ -1,25 +1,59 @@
-# TR1. Reproduction et captures Wireshark
+# TR1 · Extraction de caractéristiques réseau
 
-## Reproduire
+Cette étude transforme un PCAP IoT public en caractéristiques de paquets, de flux et de fenêtres temporelles. Elle compare deux méthodes de construction des flux et examine les limites d’une capture réseau réelle.
 
-Depuis la racine du projet, avec TShark (4.2 ou plus récent) et NFStream installés :
+## Chaîne d’extraction
+
+![Étapes de l’extraction, du PCAP aux caractéristiques](figures/chaine_extraction.png)
+
+Les deux méthodes travaillent sur le même échantillon PCAP afin de comparer leurs résultats.
+
+## Capture Wireshark
+
+![Trame 19 affichée dans Wireshark](figures/wireshark_trame19.jpg)
+
+La trame illustre le trafic entre l’appareil IoT et une adresse distante. Le rapport décrit les champs Ethernet, IP et TCP observés ainsi que le contexte des retransmissions.
+
+Les fichiers du dépôt contiennent cette capture Wireshark. Deux vues complémentaires décrites dans le rapport, une trame SYN et une requête HTTP, ne sont pas incluses ici.
+
+## Résultats complémentaires
+
+### Ratio de SYN par fenêtre temporelle
+
+![Ratio de SYN sans ACK par fenêtre de 10 et 60 secondes](figures/fenetres_syn.png)
+
+Les fenêtres de 10 secondes distinguent plus nettement les épisodes d’inondation SYN que celles de 60 secondes.
+
+### Nombre de paquets par flux
+
+![Distribution du nombre de paquets par flux](figures/distribution_flux.png)
+
+La distribution est très asymétrique : la plupart des flux sont courts et quelques-uns contiennent plusieurs milliers de paquets.
+
+## Données et prérequis
+
+Le protocole utilise le PCAP public de la capture 34-1 d’IoT-23. Le script de téléchargement documenté dans [`../outils/telecharger_donnees.sh`](../outils/telecharger_donnees.sh) prépare les journaux du projet; le PCAP de TR1 est téléchargé séparément depuis le dépôt public indiqué dans le rapport.
+
+Installez TShark 4.2 ou plus récent et NFStream avant l’exécution. Le PCAP brut n’est pas inclus dans ce dépôt.
+
+## Reproduire l’expérience
+
+Lancez ces commandes depuis la racine du dépôt :
 
 ```bash
-# 1. Télécharger le PCAP de la capture 34-1 (environ 120 Mo) dans data/raw/
-#    https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/
 bash TR1_extraction/01_tshark.sh data/raw/2018-12-21-15-50-14-192.168.1.195.pcap
 PYTHONPATH=. python TR1_extraction/02_features.py
 PYTHONPATH=. python TR1_extraction/03_compare.py
 ```
 
-Vérifier les empreintes avec `results/sha256.txt` : le PCAP source doit commencer par `92ec7e2f…` et l'extrait `sample.pcap` par `de2d377d…`. Les fichiers PCAP ne sont pas joints au livrable (licence et taille) : ils se régénèrent avec ces commandes.
+Le premier script produit les fichiers intermédiaires utilisés par les étapes suivantes. Consultez `results/sha256.txt` pour les empreintes de référence.
 
-## Captures d'écran Wireshark à réaliser
+## Fichiers produits
 
-La première vue (trame 19) figure déjà dans `figures/wireshark_trame19.jpg`. Les deux suivantes se font en quelques minutes dans Wireshark, en ouvrant `results/sample.pcap`.
-
-**Vue 2, en-têtes IP et TCP d'un SYN.** Filtre `frame.number == 10`. Dérouler « Internet Protocol Version 4 » et « Transmission Control Protocol ». Valeurs à faire apparaître : trame de 74 octets ; IP 192.168.1.195 → 185.244.25.235, TTL 64, en-tête IP de 20 octets, longueur totale 60 ; TCP 41040 → 80, drapeau SYN seul, fenêtre 29 200, en-tête TCP de 40 octets (options), charge utile nulle. Enregistrer sous `figures/wireshark_syn_trame10.png`.
-
-**Vue 3, charge utile.** Filtre `frame.number == 20`. Dérouler « Hypertext Transfer Protocol » et afficher le panneau des octets. Valeurs à faire apparaître : trame de 215 octets, paquet IP de 201 octets, charge TCP de 149 octets ; requête `GET /mips` avec l'agent `Wget/1.18 (linux-gnueabihf)`. Enregistrer sous `figures/wireshark_charge_trame20.png`.
-
-Insérer ensuite les deux images dans `rapport_TR1.md`, §5.1, à la place de la phrase « Le guide prévoyait deux autres vues… », avec une légende du type de celle de la figure 2.
+| Chemin | Contenu |
+| --- | --- |
+| `results/` | Paquets, flux, fenêtres temporelles et tableaux de comparaison |
+| `figures/` | Schémas, distributions et capture Wireshark |
+| `dictionnaire.md` | Description des colonnes des fichiers de résultats |
+| `rapport_TR1.md` | Analyse, résultats détaillés et références |
+| `STATUS.md` | État de l’étude et éléments de vérification |
